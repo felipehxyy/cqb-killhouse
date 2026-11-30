@@ -536,6 +536,7 @@ const MAPS = [
 ],
     lamps: [[6, 3], [18, 3], [9, 6], [16, 6], [3, 11], [9, 11], [16, 11], [22, 11], [4, 17], [13, 16], [22, 17], [12, 19]] }
 ];
+MAPS[1].theme = 'depot';
 MAPS.push({ name: 'Laboratório', theme: 'lab', ambient: .014, power: .62, tint: [.66, .82, 1], lampColor: [1.8, 2.4, 3],
   lamps: [[3, 3], [21, 2], [4, 16], [20, 16], [12, 8], [12, 15]], broken: [[11, 2, 0], [3, 9, 1], [20, 8, 0], [12, 19, 0], [4, 18, 1], [22, 18, 0], [12, 4, 1]], wires: [[4, 5], [15, 4], [18, 10], [6, 16], [18, 17], [12, 12], [3, 14]],
   grid: [
@@ -818,7 +819,23 @@ vec3 bumpNormal(vec3 N, vec3 p, vec2 uv) {
   return normalize(mat3(T * k, B * k, N) * m);
 }
 `;
-function litMaterial(params, finish, bump) {
+const GRIME_GLSL = `
+float vnoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float n = dot(i, vec3(1.0, 57.0, 113.0));
+  vec4 a = fract(sin(vec4(n, n + 1.0, n + 57.0, n + 58.0)) * 43758.5453);
+  vec4 b = fract(sin(vec4(n + 113.0, n + 114.0, n + 170.0, n + 171.0)) * 43758.5453);
+  vec4 m = mix(a, b, f.z);
+  return mix(mix(m.x, m.y, f.x), mix(m.z, m.w, f.x), f.y);
+}
+float grime(vec3 p) {
+  float big = vnoise(p * 0.8) * 0.65 + vnoise(p * 2.7) * 0.35;
+  float fine = vnoise(p * 38.0);
+  float low = 1.0 - 0.28 * (1.0 - smoothstep(0.02, 0.7, p.y)) * vnoise(p * 5.0) * step(0.02, p.y);
+  return (0.68 + 0.62 * big) * (0.9 + 0.2 * fine) * low;
+}
+`;
+function litMaterial(params, finish, bump, dirty) {
   const m = new THREE.MeshBasicMaterial(params);
   const normal = bump ? 'bumpNormal(normalize(vWNrm), vWPos, vMapUv)' : 'normalize(vWNrm)';
   const code = finish       // brilho, contorno de luz e relevo
@@ -831,9 +848,11 @@ function litMaterial(params, finish, bump) {
       '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNrm = mat3(modelMatrix) * normal;');
     let frag = shader.fragmentShader.replace('#include <opaque_fragment>', code + '\n#include <opaque_fragment>');
     if (bump) frag = frag.replace('void main() {', BUMP_GLSL + 'void main() {');
+    if (dirty) frag = frag.replace('#include <opaque_fragment>', '#include <opaque_fragment>').replace('void main() {', GRIME_GLSL + 'void main() {')
+      .replace(code, 'diffuseColor.rgb *= 1.0; outgoingLight *= grime(vWPos);\n' + code);
     shader.fragmentShader = LIGHT_GLSL + frag;
   };
-  m.customProgramCacheKey = () => code;
+  m.customProgramCacheKey = () => code + (dirty ? 'd' : '');
   return m;
 }
 /* clarões dos disparos iluminam o ambiente */
@@ -876,7 +895,7 @@ floor.rotation.x = -Math.PI / 2; floor.position.set(midX, 0, midZ); scene.add(fl
 const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(COLS * CELL, ROWS * CELL));
 ceiling.rotation.x = Math.PI / 2; ceiling.position.set(midX, WALL_H, midZ); scene.add(ceiling);
 
-const surfMat = (t, spec, gloss) => litMaterial({ map: t.map }, { spec, gloss }, t.bump);
+const surfMat = (t, spec, gloss) => litMaterial({ map: t.map }, { spec, gloss }, t.bump, true);
 const themeCache = {};
 function theme(name) {
   if (themeCache[name]) return themeCache[name];
@@ -906,6 +925,27 @@ function theme(name) {
       hazard(g, 240, 30, S); for (const a of [18, S - 18]) for (const b of [18, 256, S - 18]) rivet(g, h, a, b);
     }), .4, 24)
   };
+  if (name === 'depot') {
+    const base = theme('base');
+    return themeCache[name] = { ceil: base.ceil, crate: base.crate,
+      floor: surfMat(surface('#6c6b67', (g, h, S) => {
+        both(g, h, '#383734', '#202020', 0, 0, S, 4); both(g, h, '#383734', '#202020', 0, 0, 4, S);
+        for (let i = 0; i < 2600; i++) { const r = rand(1, 3.5); both(g, h, Math.random() < .5 ? 'rgba(30,28,24,.45)' : 'rgba(175,170,158,.4)', Math.random() < .5 ? '#404040' : '#c8c8c8', rand(0, S), rand(0, S), r, r); }
+        hazard(g, 236, 18, S);
+      }, COLS, ROWS, 3), .18, 20),
+      wall: surfMat(surface('#47616b', (g, h, S) => {
+        for (let x = 0; x < S; x++) {                      // chapa ondulada de contêiner
+          const w = Math.max(-1, Math.min(1, Math.sin(x / 64 * Math.PI * 2) * 1.8)), v = Math.round(128 + w * 110);
+          h.fillStyle = `rgb(${v},${v},${v})`; h.fillRect(x, 0, 1, S);
+          g.fillStyle = w > 0 ? `rgba(190,215,225,${w * .13})` : `rgba(0,0,0,${-w * .3})`; g.fillRect(x, 0, 1, S);
+        }
+        for (const y of [0, S - 40]) both(g, h, '#2b373d', '#d0d0d0', 0, y, S, 40);
+        for (let x = 20; x < S; x += 64) { rivet(g, h, x, 20); rivet(g, h, x, S - 20); }
+        for (let i = 0; i < 90; i++) { const x = rand(0, S), y = rand(40, S - 40), l = rand(15, 150), gr = g.createLinearGradient(0, y, 0, y + l);
+          gr.addColorStop(0, `rgba(135,66,25,${rand(.3, .75)})`); gr.addColorStop(1, 'rgba(135,66,25,0)'); g.fillStyle = gr; g.fillRect(x, y, rand(2, 8), l); }
+      }, 1, 1, 5), .38, 24)
+    };
+  }
   return themeCache[name] = {
     floor: surfMat(surface('#77756f', (g, h, S) => {
       both(g, h, '#45433f', '#303030', 0, 0, S, 6); both(g, h, '#45433f', '#303030', 0, 0, 6, S);
@@ -916,8 +956,17 @@ function theme(name) {
       for (const x of [0, 256]) both(g, h, '#45423d', '#202020', x, 0, 8, S); both(g, h, '#45423d', '#202020', 0, 0, S, 8);
     }, COLS, ROWS), .03, 8),
     wall: surfMat(surface('#b0a48e', (g, h, S) => {
-      both(g, h, '#6d6250', '#c0c0c0', 0, 446, S, 66); both(g, h, '#8c806b', '#303030', 0, 0, 5, S);
-      for (let i = 0; i < 16; i++) { const x = rand(0, S), y = rand(0, S), r = rand(1, 3); h.fillStyle = g.fillStyle = '#4e473a'; for (const c of [g, h]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }
+      both(g, h, '#8c806b', '#303030', 0, 0, 5, S);
+      const brick = (x, y, w, d) => { both(g, h, '#8f877a', '#383838', x - 3, y - 3, w + 6, d + 6);
+        both(g, h, `hsl(${rand(8, 22)},${rand(32, 52)}%,${rand(24, 38)}%)`, `rgb(${rand(150, 205) | 0},150,150)`, x, y, w, d); };
+      for (let row = 0; row < 7; row++) for (let x = -64; x < S; x += 64) brick(x + (row % 2) * 32, 386 + row * 18, 59, 14);
+      for (let patch = 0; patch < 0; patch++) {
+        const cx = rand(60, S - 60), cy = rand(60, 330), w = rand(40, 110), d = rand(28, 80);
+        for (const c of [g, h]) { c.save(); c.beginPath(); for (let a = 0; a < 6.3; a += .35) { const k = rand(.65, 1.1); c.lineTo(cx + Math.cos(a) * w * .5 * k, cy + Math.sin(a) * d * .5 * k); } c.closePath(); c.clip(); }
+        for (let row = 0; row < 10; row++) for (let x = cx - w; x < cx + w; x += 40) brick(x + (row % 2) * 20, cy - d + row * 13, 36, 10);
+        g.restore(); h.restore();
+      }
+      for (let x = 0; x < S; x += 4) both(g, h, '#5e5546', '#c8c8c8', x, 372 + Math.sin(x * .07) * 5 + rand(-3, 3), 4, 8);
     }, 1, 1, 2.5), .05, 10),
     crate: surfMat(surface('#8a6437', (g, h, S) => {
       for (let x = 0; x < S; x += 85) both(g, h, '#4a3218', '#303030', x, 0, 4, S);
@@ -1125,9 +1174,18 @@ function camoTexture(colors) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256;
   const g = cv.getContext('2d'), px = 6;
   g.fillStyle = colors[0]; g.fillRect(0, 0, 256, 256);
+  colors.slice(1).forEach((color, layer) => {          // manchas grandes e irregulares por baixo dos blocos
+    g.fillStyle = color;
+    for (let i = 0; i < 16 - layer * 3; i++) {
+      const cx = rand(0, 256), cy = rand(0, 256), rx = rand(14, 34) - layer * 4, ry = rx * rand(.35, .65);
+      for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
+        g.beginPath(); for (let a = 0; a < 6.3; a += .4) { const k = 1 + Math.sin(a * 3 + i) * .28 + Math.sin(a * 7 + i * 2) * .14; g.lineTo(cx + ox + Math.cos(a) * rx * k, cy + oy + Math.sin(a) * ry * k); } g.fill();
+      }
+    }
+  });
   for (const color of colors.slice(1)) {
     g.fillStyle = color;
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 14; i++) {
       let x = rand(0, 256), y = rand(0, 256);
       for (let k = 0; k < 22; k++) {                      // mancha formada por blocos
         g.fillRect(Math.floor(x / px) * px, Math.floor(y / px) * px, px * 2, px);
@@ -1216,7 +1274,13 @@ const lens0 = new THREE.Mesh(new THREE.SphereGeometry(.005, 8, 8),
   new THREE.MeshBasicMaterial({ color: new THREE.Color(5, .15, .1) }));
 lens0.position.set(-.038, .014, -.355); gun.add(lens0);
 // mãos com luvas e mangas camufladas
-const sleeveMat = new THREE.MeshLambertMaterial({ map: CAMOS[0] }), gloveMat = mat(0x26282a), cuffMat = mat(0x131415);
+const sleeveTex = CAMOS[0].clone(); sleeveTex.repeat.set(1.5, 2);
+const handTex = surface('#e0e0e0', (g, h, S) => {
+  for (let y = 0; y < S; y += 14) for (let x = (y / 14 % 2) * 7; x < S; x += 14) { h.fillStyle = '#e8e8e8'; h.beginPath(); h.arc(x, y, 5, 0, 7); h.fill(); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x - 2, y + 3, 5, 2); }
+}, 2, 2, 3);
+const folds = surface('#808080', (g, h, S) => { for (let i = 0; i < 90; i++) { const x = rand(0, S), y = rand(0, S); h.strokeStyle = Math.random() < .5 ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.55)'; h.lineWidth = rand(5, 16); h.beginPath(); h.moveTo(x, y); h.quadraticCurveTo(x + rand(-70, 70), y + rand(-25, 25), x + rand(-130, 130), y + rand(-40, 40)); h.stroke(); } }, 1, 1, 3);
+const phongTex = (map, normalMap, color, shininess) => new THREE.MeshPhongMaterial({ map, normalMap, color, shininess, specular: 0x222222 });
+const sleeveMat = phongTex(sleeveTex, folds.bump, 0xffffff, 8), gloveMat = phongTex(handTex.map, handTex.bump, 0x3a3d40, 18), cuffMat = phongTex(handTex.map, handTex.bump, 0x1d1f20, 10);
 function capsule(from, to, r0, r1, material) {
   const a = new THREE.Vector3(...from), dir = new THREE.Vector3(...to).sub(a), len = dir.length(), g = new THREE.Group();
   const side = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 14), material);
@@ -1236,6 +1300,14 @@ capsule([-.026, -.042, -.258], [-.034, -.008, -.29], .013, .01, gloveMat);
 capsule([-.016, -.054, -.256], [-.046, -.082, -.218], .026, .028, gloveMat);
 capsule([-.046, -.082, -.218], [-.058, -.093, -.2], .035, .035, cuffMat);
 capsule([-.058, -.093, -.2], [-.21, -.23, .05], .033, .054, sleeveMat);
+for (const z of [-.322, -.3, -.278, -.256]) {            // proteções nos nós dos dedos
+  const k = new THREE.Mesh(new THREE.SphereGeometry(.0095, 10, 8).scale(.7, .9, 1), cuffMat); k.position.set(.036, -.03, z); gun.add(k);
+}
+capsule([-.026, -.063, -.272], [-.032, -.063, -.31], .012, .012, cuffMat);
+{ const strap = new THREE.Mesh(new THREE.TorusGeometry(.039, .008, 8, 24), cuffMat), face = new THREE.Mesh(new THREE.CylinderGeometry(.021, .021, .012, 24), mat(0x0d0e10));
+  const a = new THREE.Vector3(-.07, -.103, -.18), dir = new THREE.Vector3(-.15, -.135, .25).normalize();
+  strap.position.copy(a); strap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+  face.position.copy(a).add(new THREE.Vector3(.004, .043, 0)); face.rotation.z = .1; gun.add(strap, face); }
 // mão do gatilho
 palm(.056, .086, .05, .006, -.09, .13, -.3);
 for (let i = 0; i < 3; i++)
@@ -1770,7 +1842,21 @@ const weave = surface('#808080', (g, h, S) => {
   for (let i = 0; i < 70; i++) { const x = rand(0, S), y = rand(0, S); h.strokeStyle = Math.random() < .5 ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.4)'; h.lineWidth = rand(4, 12); h.beginPath(); h.moveTo(x, y); h.quadraticCurveTo(x + rand(-60, 60), y + rand(-20, 20), x + rand(-110, 110), y + rand(-35, 35)); h.stroke(); }
 }, 1, 1, 2.2);
 const clothMats = CAMOS.map(map => litMaterial({ map, vertexColors: true }, { spec: .05, gloss: 10 }, weave.bump));
+const molle = surface('#d8d8d8', (g, h, S) => {
+  for (let i = 0; i < S; i += 4) { h.fillStyle = 'rgba(255,255,255,.22)'; h.fillRect(i, 0, 2, S); }
+  for (let y = 20; y < S; y += 128) {
+    both(g, h, '#bdbdbd', '#e8e8e8', 0, y, S, 62);
+    for (let x = 0; x < S; x += 102) { both(g, h, '#5a5a5a', '#303030', x, y, 7, 62); for (let k = 6; k < 60; k += 9) both(g, h, '#eeeeee', '#ffffff', x + 10, y + k, 3, 5); }
+    for (const e of [y - 5, y + 62]) both(g, h, '#777777', '#202020', 0, e, S, 5);
+  }
+}, 1, 1, 4);
+const grip = surface('#e0e0e0', (g, h, S) => {
+  for (let y = 0; y < S; y += 22) for (let x = (y / 22 % 2) * 11; x < S; x += 22) { h.fillStyle = '#f0f0f0'; h.beginPath(); h.arc(x, y, 8, 0, 7); h.fill(); g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.arc(x, y + 2, 8, 0, 7); g.fill(); }
+  for (let y = 64; y < S; y += 170) { both(g, h, '#777777', '#202020', 0, y, S, 5); for (let x = 0; x < S; x += 20) both(g, h, '#ffffff', '#ffffff', x, y + 9, 11, 3); }
+}, 2, 2, 4);
 const opMats = {
+  molle: litMaterial({ map: molle.map, vertexColors: true }, { spec: .09, gloss: 14 }, molle.bump),
+  glove: litMaterial({ map: grip.map, vertexColors: true }, { spec: .16, gloss: 18 }, grip.bump),
   gear:  litMaterial({ vertexColors: true, side: THREE.DoubleSide }, { spec: .05, gloss: 14 }),
   metal: litMaterial({ vertexColors: true }, { spec: .42, gloss: 38 }),
   wood: litMaterial({ map: wood.map, vertexColors: true }, { spec: .3, gloss: 30 }, wood.bump),
@@ -1805,7 +1891,7 @@ function buildOperator(v) {
   };
   const add = (b, kind, geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
     if (geo.index) geo = geo.toNonIndexed();
-    if (kind === 'cloth') {                              // camuflagem em escala real
+    if (kind === 'cloth' || kind === 'molle' || kind === 'glove') {      // texturas em escala real
       geo.computeBoundingBox();
       const size = geo.boundingBox.getSize(new THREE.Vector3()), uv = geo.attributes.uv;
       const su = Math.max(size.x, size.z) / .22, sv = size.y / .42, ou = Math.random(), ov = Math.random();
@@ -1830,8 +1916,12 @@ function buildOperator(v) {
   };
   const cloth = 0xffffff;
   const limb = (b, r0, r1, len) => {
-    add(b, 'cloth', tube(r0, r1, len), cloth, 0, -len / 2, 0);
-    add(b, 'cloth', ball(r0), cloth); add(b, 'cloth', ball(r1), cloth, 0, -len, 0);
+    const outline = Array.from({ length: 13 }, (_, i) => {
+      const t = i / 12;                                   // 0 = ponta de baixo
+      return new THREE.Vector2(lerp(r1, r0, t) * (1 + .16 * Math.sin(Math.PI * Math.pow(t, 1.5)) - .05 * Math.sin(Math.PI * 2 * t)), -len + len * t);
+    });
+    add(b, 'cloth', new THREE.LatheGeometry(outline, lowDetail ? 10 : 20), cloth);
+    add(b, 'cloth', ball(r0 * .98), cloth); add(b, 'cloth', ball(r1 * .98), cloth, 0, -len, 0);
   };
 
   const body = bone('body', root), hips = bone('hips', body, 0, .93, 0);
@@ -1841,26 +1931,26 @@ function buildOperator(v) {
   add(hips, 'cloth', rbox(.33, .18, .23, .08), cloth, 0, -.015, 0);
   add(hips, 'gear', rbox(.345, .055, .245, .015), v.gear, 0, .055, 0);
   add(hips, 'gear', rbox(.045, .045, .02, .006), 0x34373a, 0, .055, -.128);
-  add(hips, 'gear', rbox(.1, .12, .065, .022), v.vest, -.13, .01, .13);
-  add(hips, 'gear', rbox(.085, .095, .055, .015), v.vest, .08, .025, .135);
+  add(hips, 'molle', rbox(.1, .12, .065, .022), v.vest, -.13, .01, .13);
+  add(hips, 'molle', rbox(.085, .095, .055, .015), v.vest, .08, .025, .135);
   add(hips, 'gear', rbox(.05, .11, .08, .015), v.vest, -.185, 0, .02);
   // abdômen
   add(spine, 'cloth', rbox(.3, .23, .2, .09), cloth, 0, .085, 0);
   // tórax e colete balístico
   add(chest, 'cloth', rbox(.37, .35, .22, .1), cloth, 0, .19, 0);
   add(chest, 'cloth', tube(.07, .095, .06), cloth, 0, .37, 0);
-  add(chest, 'gear', rbox(.29, .3, .075, .03), v.vest, 0, .17, -.112);
-  add(chest, 'gear', rbox(.29, .32, .075, .03), v.vest, 0, .19, .112);
-  add(chest, 'gear', rbox(.385, .135, .245, .045), v.vest, 0, .08, 0);
+  add(chest, 'molle', rbox(.29, .3, .075, .03), v.vest, 0, .17, -.112);
+  add(chest, 'molle', rbox(.29, .32, .075, .03), v.vest, 0, .19, .112);
+  add(chest, 'molle', rbox(.385, .135, .245, .045), v.vest, 0, .08, 0);
   for (const s of [-1, 1]) add(chest, 'gear', rbox(.065, .035, .25, .014), v.vest, s * .105, .362, 0);
   for (const x of [-.092, 0, .092]) {
-    add(chest, 'gear', rbox(.08, .125, .052, .012), v.gear, x, .075, -.17);
+    add(chest, 'molle', rbox(.08, .125, .052, .012), v.gear, x, .075, -.17);
     add(chest, 'gear', rbox(.083, .028, .06, .008), v.vest, x, .138, -.172);
     add(chest, 'metal', rbox(.05, .03, .028, .006), 0x202224, x, .16, -.168);
   }
-  add(chest, 'gear', rbox(.17, .075, .03, .012), v.gear, 0, .245, -.158);
+  add(chest, 'molle', rbox(.17, .075, .03, .012), v.gear, 0, .245, -.158);
   add(chest, 'gear', rbox(.07, .028, .006, .002), 0x8b8f86, -.05, .253, -.176);
-  add(chest, 'gear', rbox(.2, .25, .085, .038), v.gear, 0, .17, .185);
+  add(chest, 'molle', rbox(.2, .25, .085, .038), v.gear, 0, .17, .185);
   add(chest, 'gear', rbox(.07, .15, .055, .012), v.gear, -.165, .21, .13);
   add(chest, 'metal', tube(.005, .005, .2, 6), 0x151515, -.18, .38, .14, 0, 0, .12);
   // cabeça: rosto, balaclava, óculos, capacete e abafadores
@@ -1883,6 +1973,15 @@ function buildOperator(v) {
   }
   add(head, 'metal', tube(.005, .005, .09, 6), 0x111111, -.075, .085, -.085, 1.15, .7, 0);
 
+  for (const x of [-.031, .031]) {                       // sobrancelhas, nariz e costuras da balaclava
+    add(head, 'gear', rbox(.038, .009, .012, .004), 0x2a1d16, x, .196, -.097, 0, 0, -x * 3);
+    add(head, 'gear', rbox(.004, .09, .006, .002), v.gear, x * 1.9, .085, -.092, -.2, 0, x * 7);
+  }
+  add(head, 'gear', rbox(.052, .006, .012, .003), 0x0c0c0c, 0, .092, -.108);
+  for (const x of [-.07, .07]) add(chest, 'cloth', ball(.095, 1.15, .6, .9), cloth, x, .31, .012);    // trapézio
+  add(hips, 'cloth', ball(.115, 1.35, .75, .95), cloth, 0, -.065, .025);
+  for (const x of [-.14, -.045, .05]) add(hips, 'molle', rbox(.065, .085, .042, .014), v.vest, x, -.015, -.13);
+
   for (const [S, s] of [['L', -1], ['R', 1]]) {
     // braço
     const upper = bone('upper' + S, chest, s * .215, .3, 0);
@@ -1894,9 +1993,16 @@ function buildOperator(v) {
     limb(fore, .05, .037, .24);
     add(fore, 'gear', ball(.058, 1, 1.15, 1), v.gear, 0, -.012, 0);
     add(fore, 'gear', tube(.043, .041, .05), v.gear, 0, -.232, 0);
-    add(hand, 'gear', rbox(.064, .08, .048, .018), v.gear, 0, -.032, 0);
-    add(hand, 'gear', rbox(.06, .045, .036, .015), v.gear, 0, -.078, -.012, .5, 0, 0);
-    add(hand, 'gear', rbox(.024, .052, .024, .01), v.gear, -s * .036, -.035, -.016, 0, 0, -s * .5);
+    add(hand, 'glove', rbox(.064, .08, .048, .018), v.gear, 0, -.032, 0);
+    add(hand, 'glove', rbox(.06, .045, .036, .015), v.gear, 0, -.078, -.012, .5, 0, 0);
+    add(hand, 'glove', rbox(.024, .052, .024, .01), v.gear, -s * .036, -.035, -.016, 0, 0, -s * .5);
+    for (let f = 0; f < 4; f++) {                        // dedos articulados e proteção dos nós
+      const x = -.023 + f * .0155;
+      add(hand, 'glove', tube(.0085, .0075, .036, 8), v.gear, x, -.083, -.012, .45);
+      add(hand, 'glove', tube(.0075, .0062, .028, 8), v.gear, x, -.104, -.028, 1.05);
+      add(hand, 'metal', ball(.0085, 1, .8, .7), 0x1c1e20, x, -.066, -.028);
+    }
+    for (const y of [-.07, -.19]) add(upper, 'cloth', new THREE.TorusGeometry(.061 + y * .04, .007, 6, 18).rotateX(Math.PI / 2), cloth, 0, y, 0);
     // perna
     const thigh = bone('thigh' + S, hips, s * .105, -.02, 0);
     const shin = bone('shin' + S, thigh, 0, -.43, 0), foot = bone('foot' + S, shin, 0, -.4, 0);
@@ -3236,7 +3342,8 @@ function render(now) {
   const p = player, live = state !== 'menu', blur = +$('blur').value;
   renderer.setRenderTarget(rtWorld); renderer.clear(); renderer.render(scene, camera);
   renderer.setRenderTarget(rtGun); renderer.setClearColor(0x000000, 0); renderer.clear();
-  if (live && p.alive) renderer.render(vmScene, vmCam);
+  gunPivot.visible = live && p.alive;       // renderiza sempre: senão a última imagem da arma fica congelada
+  renderer.render(vmScene, vmCam);
   const u = blurMat.uniforms;
   u.uFocus.value = live ? lens.focus : shot.focus;
   u.uBlur.value = blur;
