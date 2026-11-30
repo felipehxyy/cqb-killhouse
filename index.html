@@ -269,6 +269,12 @@
     <button data-act="quit">SAIR</button>
   </div>
 
+  <div class="screen" id="s-maps" hidden>
+    <button class="primary" data-act="map0">KILLHOUSE</button>
+    <button class="primary" data-act="map1">ARMAZÉM</button>
+    <button data-act="back">VOLTAR</button>
+  </div>
+
   <div class="screen" id="s-pause" hidden>
     <button class="primary" data-act="resume">CONTINUAR</button>
     <button data-act="restart">REINICIAR MISSÃO</button>
@@ -438,7 +444,8 @@ const isMobile = () => devicePref === 'auto' ? !!window.cqbTouchDevice : deviceP
 let mobile = isMobile();
 
 /* ===================== MAPA ===================== */
-const MAP = [
+const MAPS = [
+  { name: 'Killhouse', grid: [
   "#########################",
   "#.....#.......#.....#...#",
   "#..B..#..c.c..#..B..#.B.#",
@@ -460,7 +467,34 @@ const MAP = [
   "#.P.....#.......#..cc...#",
   "#.......#.......#.......#",
   "#########################"
+],
+    lamps: [[3, 3], [10, 3], [17, 2], [22, 3], [19, 5], [4, 10], [9, 9], [13, 9], [20, 10], [4, 16], [12, 16], [20, 16]] },
+  { name: 'Armazém', grid: [
+  "#########################",
+  "#...........#...........#",
+  "#.B...cc....#....cc..B..#",
+  "#.......................#",
+  "#...##.....c.c.....##...#",
+  "#...##......B......##...#",
+  "#.c.........#........c..#",
+  "#.......cc..#..cc.......#",
+  "####.########.......#####",
+  "#.....#..........B#.....#",
+  "#.B...#..c..##..c.#..B..#",
+  "#..c..#.....##....#.c...#",
+  "#.....#..c......c.......#",
+  "#.....................###",
+  "###.###..##....##..#....#",
+  "#.......c##....##c.#..B.#",
+  "#..cc..............#....#",
+  "#.......##..cc..##......#",
+  "#.P.....##......##..cc..#",
+  "#.......................#",
+  "#########################"
+],
+    lamps: [[6, 3], [18, 3], [9, 6], [16, 6], [3, 11], [9, 11], [16, 11], [22, 11], [4, 17], [13, 16], [22, 17], [12, 19]] }
 ];
+let mapIndex = 0, MAP = MAPS[0].grid;      // todos os mapas têm o mesmo tamanho
 const CELL = 1.5, WALL_H = 3, CRATE_H = 1.3;
 const COLS = MAP[0].length, ROWS = MAP.length;
 const solid = (c, r) => c < 0 || r < 0 || c >= COLS || r >= ROWS || MAP[r][c] === '#' || MAP[r][c] === 'c';
@@ -468,26 +502,30 @@ const cellCenter = (c, r) => ({ x: (c + .5) * CELL, z: (r + .5) * CELL });
 const toCell = (x, z) => ({ c: Math.floor(x / CELL), r: Math.floor(z / CELL) });
 
 const colliders = [];       // caixas {min:[x,y,z], max:[x,y,z], kind}
-let playerStart = cellCenter(2, 18);
+const playerStart = { x: 0, z: 0 };
 const botSpawns = [], freeCells = [];
-for (let r = 0; r < ROWS; r++) {
-  for (let c = 0; c < COLS; c++) {
-    const ch = MAP[r][c];
-    if (ch === 'P') playerStart = cellCenter(c, r);
-    if (ch === 'B') botSpawns.push({ c, r });
-    if (!solid(c, r)) freeCells.push({ c, r });
-    if (ch === 'c') {
-      const p = cellCenter(c, r), h = CELL * .48;
-      colliders.push({ min: [p.x - h, 0, p.z - h], max: [p.x + h, CRATE_H, p.z + h], kind: 'crate' });
+function buildGrid() {
+  colliders.length = botSpawns.length = freeCells.length = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const ch = MAP[r][c];
+      if (ch === 'P') Object.assign(playerStart, cellCenter(c, r));
+      if (ch === 'B') botSpawns.push({ c, r });
+      if (!solid(c, r)) freeCells.push({ c, r });
+      if (ch === 'c') {
+        const p = cellCenter(c, r), h = CELL * .48;
+        colliders.push({ min: [p.x - h, 0, p.z - h], max: [p.x + h, CRATE_H, p.z + h], kind: 'crate' });
+      }
+    }
+    for (let c = 0; c < COLS; c++) {          // junta paredes vizinhas em uma só caixa
+      if (MAP[r][c] !== '#') continue;
+      let e = c; while (e + 1 < COLS && MAP[r][e + 1] === '#') e++;
+      colliders.push({ min: [c * CELL, 0, r * CELL], max: [(e + 1) * CELL, WALL_H, (r + 1) * CELL], kind: 'wall' });
+      c = e;
     }
   }
-  for (let c = 0; c < COLS; c++) {          // junta paredes vizinhas em uma só caixa
-    if (MAP[r][c] !== '#') continue;
-    let e = c; while (e + 1 < COLS && MAP[r][e + 1] === '#') e++;
-    colliders.push({ min: [c * CELL, 0, r * CELL], max: [(e + 1) * CELL, WALL_H, (r + 1) * CELL], kind: 'wall' });
-    c = e;
-  }
 }
+buildGrid();
 
 /* Colisão círculo x grade */
 function collide(pos, radius) {
@@ -580,8 +618,8 @@ camera.rotation.order = 'YXZ';
 const midX = COLS * CELL / 2, midZ = ROWS * CELL / 2;
 
 /* ---------- Iluminação: mapa de luz calculado uma única vez ---------- */
-const LAMPS = [[3, 3], [10, 3], [17, 2], [22, 3], [19, 5], [4, 10], [9, 9], [13, 9], [20, 10], [4, 16], [12, 16], [20, 16]]
-  .map(([c, r]) => cellCenter(c, r));
+const lampsOf = i => MAPS[i].lamps.map(([c, r]) => cellCenter(c, r));
+let LAMPS = lampsOf(0);
 const LRES = mobile ? 4 : 6, LW = Math.round(COLS * CELL * LRES), LH = Math.round(ROWS * CELL * LRES);
 function bakeLight() {
   const N = LW * LH;
@@ -760,7 +798,9 @@ ceiling.rotation.x = Math.PI / 2; ceiling.position.set(midX, WALL_H, midZ); scen
 
 const wallMat = litMaterial({ map: wallTex });
 const crateMat = litMaterial({ map: crateTex });
-for (const b of colliders) {
+const level = new THREE.Group(); scene.add(level);      // peças que mudam com o mapa
+function buildWalls() {
+ for (const b of colliders) {
   const sx = b.max[0] - b.min[0], sy = b.max[1] - b.min[1], sz = b.max[2] - b.min[2];
   const geo = new THREE.BoxGeometry(sx, sy, sz);
   if (b.kind === 'wall') {                       // textura proporcional ao tamanho
@@ -772,24 +812,34 @@ for (const b of colliders) {
   }
   const m = new THREE.Mesh(geo, b.kind === 'wall' ? wallMat : crateMat);
   m.position.set(b.min[0] + sx / 2, sy / 2, b.min[2] + sz / 2);
-  scene.add(m);
+  level.add(m);
+ }
 }
 
 /* ---------- Luminárias ---------- */
 const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, 3.1, 2.3) });
 const housingMat = litMaterial({ color: 0x33322f });
-const halos = LAMPS.map(l => {
-  const tube = new THREE.Mesh(new THREE.BoxGeometry(.9, .04, .2), lampMat);
-  tube.position.set(l.x, WALL_H - .06, l.z);
-  const housing = new THREE.Mesh(new THREE.BoxGeometry(1.02, .05, .32), housingMat);
-  housing.position.set(l.x, WALL_H - .025, l.z);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTex, color: new THREE.Color(.55, .45, .3), blending: THREE.AdditiveBlending,
-    depthTest: false, depthWrite: false, transparent: true, opacity: 0 }));
-  halo.position.set(l.x, WALL_H - .12, l.z); halo.scale.set(1.9, 1.1, 1);
-  scene.add(tube, housing, halo);
-  return halo;
-});
+const halos = [];
+function buildLevel() {
+  for (const o of level.children) {            // libera a memória do mapa anterior
+    if (o.isSprite) o.material.dispose(); else o.geometry.dispose();
+  }
+  level.clear(); halos.length = 0;
+  buildWalls();
+  for (const l of LAMPS) {
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(.9, .04, .2), lampMat);
+    tube.position.set(l.x, WALL_H - .06, l.z);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(1.02, .05, .32), housingMat);
+    housing.position.set(l.x, WALL_H - .025, l.z);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, color: new THREE.Color(.55, .45, .3), blending: THREE.AdditiveBlending,
+      depthTest: false, depthWrite: false, transparent: true, opacity: 0 }));
+    halo.position.set(l.x, WALL_H - .12, l.z); halo.scale.set(1.9, 1.1, 1);
+    level.add(tube, housing, halo);
+    halos.push(halo);
+  }
+}
+buildLevel();
 function updateHalos(dt) {
   for (const h of halos)
     h.material.opacity = damp(h.material.opacity, visible(camera.position, h.position) ? 1 : 0, 10, dt);
@@ -1930,7 +1980,7 @@ let god = false, useLock = true;
 const sensEl = $('sens');
 addEventListener('keydown', e => {
   if (state !== 'play') {
-    if (e.code === 'Escape' && ['options', 'controls', 'confirm'].includes(screenName)) showScreen(home);
+    if (e.code === 'Escape' && ['maps', 'options', 'controls', 'confirm'].includes(screenName)) showScreen(home);
     return;
   }
   e.preventDefault();
@@ -2136,6 +2186,7 @@ function showEnd({ win, cause }) {
 /* ===================== MENUS ===================== */
 const TITLES = {
   main: ['CQB — KILLHOUSE', 'Limpe a casa. Poucos tiros bastam para derrubar você ou o inimigo.'],
+  maps: ['ESCOLHA O MAPA', 'Killhouse: salas e corredores apertados.\nArmazém: áreas amplas, pilares e muita cobertura.'],
   pause: ['PAUSADO', 'A missão está parada.'],
   options: ['OPÇÕES', 'Dificuldade e número de inimigos valem a partir da próxima missão.'],
   controls: ['CONTROLES', ''],
@@ -2166,7 +2217,9 @@ function quitGame() {
   setTimeout(() => showScreen('exit'), 300);
 }
 const ACTIONS = {
-  play: () => startGame(),
+  play: () => showScreen('maps'),
+  map0: () => { loadMap(0); startGame(); },
+  map1: () => { loadMap(1); startGame(); },
   restart: () => startGame(),
   resume: () => {
     initAudio();
@@ -2381,13 +2434,18 @@ function step(dt) {
 }
 /* ---------- Imagens do menu: pontos aleatórios do mapa, sem inimigos ---------- */
 const SHOT_TIME = 6;
-const views = freeCells.flatMap(cell => {
-  const { x, z } = cellCenter(cell.c, cell.r), from = new THREE.Vector3(x, 1, z);
-  const open = a => rayWorld(from, new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a))).t;
-  return [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4)     // fundo distante e laterais livres
-    .filter(yaw => open(yaw) > 5.5 && open(yaw - .6) > 2.8 && open(yaw + .6) > 2.8)
-    .map(yaw => ({ x, z, yaw }));
-});
+const views = [];
+function buildViews() {
+  views.length = 0;
+  views.push(...freeCells.flatMap(cell => {
+    const { x, z } = cellCenter(cell.c, cell.r), from = new THREE.Vector3(x, 1, z);
+    const open = a => rayWorld(from, new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a))).t;
+    return [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4)     // fundo distante e laterais livres
+      .filter(yaw => open(yaw) > 5.5 && open(yaw - .6) > 2.8 && open(yaw + .6) > 2.8)
+      .map(yaw => ({ x, z, yaw }));
+  }));
+}
+buildViews();
 const shot = { t: Infinity, recent: [], focus: 6, exposure: 2 };
 function nextShot() {
   let v;
@@ -2413,6 +2471,14 @@ function updateMenuCamera(dt) {
   if (fresh) updateHalos(10);
 }
 const shotFade = () => clamp(Math.min(shot.t, SHOT_TIME - shot.t) / .8, 0, 1);   // transição pelo escuro
+
+function loadMap(i) {
+  if (i === mapIndex) return;
+  mapIndex = i; MAP = MAPS[i].grid; LAMPS = lampsOf(i);
+  buildGrid(); buildLevel();
+  lightData.set(bakeLight()); lightTex.needsUpdate = true;      // recalcula a iluminação
+  buildViews(); shot.t = Infinity; shot.recent = [];
+}
 
 const still = new THREE.Vector2();
 function render(now) {
@@ -2489,7 +2555,7 @@ requestAnimationFrame(loop);
 window.__ready = true;
 
 // acesso para depuração no console (F12)
-window.cqb = { pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
+window.cqb = { loadMap, MAPS, pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
   get state() { return state; }, set god(v) { god = v; } };
 </script>
 <!-- ===================== BIBLIOTECA 3D EMBUTIDA (three.js r160) ===================== -->
