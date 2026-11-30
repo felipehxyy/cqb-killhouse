@@ -69,8 +69,12 @@
   #ammo.low #mag { color:#ffb347; }
   #ammo.low #rounds i:not(.spent) { background:#ffb347; }
   #ammo.empty #mag { color:#ff4a3a; }
-  #laserTag { font-size:11px; color:#ff5a4a; }
-  #laserTag.off { color:#e9ece4; opacity:.4; }
+  #laserTag { font-size:11px; }
+  #laserTag .off { color:#e9ece4; opacity:.4; }
+  #laserTag .lit { color:#fff3cf; }
+  #stealth { position:absolute; left:50%; top:52px; transform:translateX(-50%); font:700 11px Bahnschrift,"Roboto Condensed",sans-serif; letter-spacing:3px; white-space:nowrap; text-shadow:0 0 3px #000, 1px 1px 0 #000; }
+  #stealth.s0 { color:#8dff7a; } #stealth.s1 { color:#ffd166; } #stealth.s2 { color:#ff5a4a; }
+  body.mobile #stealth { top:30px; font-size:9px; }
   #top { position:absolute; left:50%; top:14px; transform:translateX(-50%); display:flex; align-items:center; gap:14px; padding:6px 44px; font-size:12px; white-space:nowrap; background:linear-gradient(90deg, transparent, rgba(0,0,0,.6) 18% 82%, transparent); }
   #targets { display:flex; gap:7px; }
   #targets i { width:8px; height:8px; transform:rotate(45deg); background:#e8a13a; }
@@ -109,6 +113,8 @@
   @keyframes rec { 50% { opacity:0; } }
   #compat { position:fixed; top:0; right:0; bottom:0; left:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(3,4,6,.96); font-family:Bahnschrift,"Segoe UI",Arial,sans-serif; }
   #compat[hidden] { display:none; }
+  #backMobile { position:fixed; right:10px; top:50%; transform:translateY(-50%); z-index:28; max-width:130px; padding:14px 10px; cursor:pointer; touch-action:manipulation; border:2px solid #111; background:#e8a13a; color:#111; font:700 15px/1.3 Bahnschrift,"Segoe UI",Arial,sans-serif; letter-spacing:1px; box-shadow:0 4px 16px rgba(0,0,0,.6); }
+  #backMobile[hidden] { display:none; }
   #compat > div { max-width:580px; max-height:92vh; overflow:auto; padding:26px 30px; line-height:1.55; background:#14181c; border-left:4px solid #d9822b; }
   #compat h2 { letter-spacing:2px; margin-bottom:14px; }
   #compat ul { margin:0 0 14px 20px; color:#ffb35c; }
@@ -135,6 +141,7 @@
   #bPause  { right:calc(12px + env(safe-area-inset-right)); top:8px; width:42px; height:42px; }
   #bLaser  { right:calc(62px + env(safe-area-inset-right)); top:8px; width:42px; height:42px; }
   #bMode   { right:calc(112px + env(safe-area-inset-right)); top:8px; width:42px; height:42px; font-size:10px; }
+  #bTorch  { right:calc(162px + env(safe-area-inset-right)); top:8px; width:42px; height:42px; }
   #bLeanL  { left:calc(172px + env(safe-area-inset-left)); bottom:126px; width:42px; height:42px; }
   #bLeanR  { left:calc(220px + env(safe-area-inset-left)); bottom:126px; width:42px; height:42px; }
   #bFire2  { left:calc(168px + env(safe-area-inset-left)); bottom:66px; width:54px; height:54px; border-color:rgba(255,120,100,.8); }
@@ -225,6 +232,7 @@
     <button class="tb" id="bLeanL" data-btn="leanL" type="button" aria-label="Inclinar à esquerda"><svg viewBox="0 0 32 32"><path d="M20 6L9 16l11 10"/></svg></button>
     <button class="tb" id="bLeanR" data-btn="leanR" type="button" aria-label="Inclinar à direita"><svg viewBox="0 0 32 32"><path d="M12 6l11 10-11 10"/></svg></button>
     <button class="tb" id="bLaser" data-btn="laser" type="button" aria-label="Laser"><svg viewBox="0 0 32 32"><path d="M5 27L21 11"/><circle cx="24" cy="8" r="3"/></svg></button>
+    <button class="tb" id="bTorch" data-btn="torch" type="button" aria-label="Lanterna"><svg viewBox="0 0 32 32"><path d="M4 12h10l6-4v16l-6-4H4zM24 11l5-3M25 16h5M24 21l5 3"/></svg></button>
     <button class="tb" id="bMode" data-btn="mode" type="button" aria-label="Modo de tiro">AUTO</button>
     <button class="tb" id="bPause" data-btn="pause" type="button" aria-label="Pausar"><svg viewBox="0 0 32 32"><path d="M11 7v18M21 7v18"/></svg></button>
   </div>
@@ -233,6 +241,7 @@
   <div id="rec"><i>●</i> REC <span id="clock"></span><br>BODYCAM 07 · UNIDADE 1</div>
   <div id="dirs"></div>
   <div id="top"><span id="topLabel">Alvos</span><div id="targets"></div><span id="timer">00:00</span></div>
+  <div id="stealth"></div>
   <div id="vitals">
     <svg id="doll" viewBox="0 0 100 200">
       <path class="limb" id="p-head" d="M50 3c9 0 14 7 14 16 0 10-6 19-14 19s-14-9-14-19c0-9 5-16 14-16z"/>
@@ -341,6 +350,7 @@
     <label class="opt">Campo de visão <input id="fov" type="range" min="70" max="115" step="1" value="90"></label>
     <label class="opt">Brilho <input id="bright" type="range" min="0.5" max="2" step="0.05" value="1"></label>
     <label class="opt">Desfoque <input id="blur" type="range" min="0" max="2" step="0.1" value="1"></label>
+    <label class="opt">Cor do laser <select id="lasercor"><option value="red">Vermelho</option><option value="green">Verde</option></select></label>
     <label class="opt">Mira livre <input id="free" type="checkbox" checked></label>
     <label class="opt">Mira na tela <input id="crosshair" type="checkbox"></label>
     <button data-act="back">VOLTAR</button>
@@ -356,7 +366,7 @@
     <div><kbd>Recarregar</kbd> troca o carregador</div>
     <div><kbd>&lt; &gt;</kbd> inclinar o corpo</div>
     <div><kbd>Itens médicos</kbd> toque no item</div>
-    <div><kbd>Laser e AUTO</kbd> botões no canto direito</div>
+    <div><kbd>Lanterna, laser, AUTO</kbd> botões no topo</div>
     <div><kbd>II</kbd> pausar</div>
   </div>
   <div class="grid only-pc">
@@ -368,8 +378,9 @@
     <div><kbd>1</kbd> bandagem: sangramento leve</div><div><kbd>2</kbd> torniquete: hemorragia em braço/perna</div>
     <div><kbd>3</kbd> kit médico: estanca e recupera</div><div><kbd>4</kbd> analgésico: ignora a dor</div>
     <div><kbd>F</kbd> ligar / desligar o laser</div><div><kbd>Espaço</kbd> levantar</div>
+    <div><kbd>T</kbd> ligar / desligar a lanterna</div>
   </div>
-  <p class="hint">Caixotes são cobertura: agachado você fica escondido, em pé atira por cima. Os inimigos ouvem tiros e passos. Curar-se leva tempo e é cancelado ao atirar ou correr.</p>
+  <p class="hint">Caixotes são cobertura: agachado você fica escondido, em pé atira por cima. Os inimigos ouvem tiros e passos e quase não enxergam no escuro; lanterna e disparos denunciam você. Curar-se leva tempo e é cancelado ao atirar ou correr.</p>
     <button data-act="back">VOLTAR</button>
   </div>
 
@@ -384,6 +395,8 @@
 
   <p id="notice"></p>
 </div></div>
+
+<button id="backMobile" type="button" hidden>VOLTAR PARA O MODO CELULAR</button>
 
 <div id="rotate">
   <svg viewBox="0 0 64 64"><rect x="6" y="22" width="52" height="28" rx="5"/><path d="M20 12a22 22 0 0 1 28 2M48 5v9h-9"/></svg>
@@ -510,7 +523,7 @@ const MAPS = [
   "#.......#.......#.......#",
   "#########################"
 ],
-    lamps: [[3, 3], [10, 3], [17, 2], [22, 3], [19, 5], [4, 10], [9, 9], [13, 9], [20, 10], [4, 16], [12, 16], [20, 16]] },
+    lamps: [[3, 3], [17, 2], [9, 9], [20, 10], [4, 16], [20, 16]] },
   { name: 'Armazém', grid: [
   "#########################",
   "#...........#...........#",
@@ -534,10 +547,10 @@ const MAPS = [
   "#.......................#",
   "#########################"
 ],
-    lamps: [[6, 3], [18, 3], [9, 6], [16, 6], [3, 11], [9, 11], [16, 11], [22, 11], [4, 17], [13, 16], [22, 17], [12, 19]] }
+    lamps: [[6, 3], [16, 6], [3, 11], [16, 11], [4, 17], [22, 17]] }
 ];
 MAPS[1].theme = 'depot';
-MAPS.push({ name: 'Laboratório', theme: 'lab', ambient: .014, power: .62, tint: [.66, .82, 1], lampColor: [1.8, 2.4, 3],
+MAPS.push({ name: 'Laboratório', theme: 'lab', ambient: .004, power: .55, tint: [.66, .82, 1], lampColor: [1.8, 2.4, 3],
   lamps: [[3, 3], [21, 2], [4, 16], [20, 16], [12, 8], [12, 15]], broken: [[11, 2, 0], [3, 9, 1], [20, 8, 0], [12, 19, 0], [4, 18, 1], [22, 18, 0], [12, 4, 1]], wires: [[4, 5], [15, 4], [18, 10], [6, 16], [18, 17], [12, 12], [3, 14]],
   grid: [
     "#########################",
@@ -706,12 +719,12 @@ function bakeLight() {
     let total = 0, ax = 0, az = 0;
     for (const l of LAMPS) {
       const d = Math.hypot(l.x - x, l.z - z);
-      if (d > 10) continue;
+      if (d > 8) continue;
       let seen = 0;
       for (const [ox, oz] of SOFT) if (!blocked(x, z, l.x + ox, l.z + oz)) seen++;
       if (!seen) continue;
       const d3 = Math.hypot(d, 1.9);
-      const a = 1.7 / (1 + (d3 / 2.3) ** 2) * (1 - (d / 10) ** 4) * seen / SOFT.length;
+      const a = 1.6 / (1 + (d3 / 1.9) ** 2) * (1 - (d / 8) ** 4) * seen / SOFT.length;
       total += a; ax += a * (l.x - x) / d3; az += a * (l.z - z) / d3;
     }
     lum[k] = total;
@@ -730,8 +743,8 @@ function bakeLight() {
     }
     [bounce, next] = [next, bounce];
   }
-  const ambient = MAPS[mapIndex].ambient ?? .035, power = MAPS[mapIndex].power ?? 1;
-  for (let k = 0; k < N; k++) if (free[k]) lum[k] = lum[k] * power + ambient + .3 * power * bounce[k];
+  const ambient = MAPS[mapIndex].ambient ?? .007, power = MAPS[mapIndex].power ?? .85;
+  for (let k = 0; k < N; k++) if (free[k]) lum[k] = lum[k] * power + ambient + .12 * power * bounce[k];
   const filled = free.slice();                              // evita bordas pretas junto às paredes
   for (let pass = 0; pass < 4; pass++) {
     const add = [];
@@ -766,7 +779,11 @@ const lightUniforms = {
   uLightMap: { value: lightTex }, uMapSize: { value: new THREE.Vector2(LW / LRES, LH / LRES) },
   uFlashPos: { value: Array.from({ length: 12 }, () => new THREE.Vector3()) },
   uFlashCol: { value: Array.from({ length: 12 }, () => new THREE.Vector3()) },
-  uTint: { value: new THREE.Vector3(1, .92, .79) }
+  uTint: { value: new THREE.Vector3(1, .92, .79) },
+  uTorchPos: { value: [new THREE.Vector3(), new THREE.Vector3()] },
+  uTorchDir: { value: [new THREE.Vector4(0, 0, -1, 100), new THREE.Vector4(0, 0, -1, 100)] },   // direção + alcance
+  uTorchCol: { value: [new THREE.Vector3(), new THREE.Vector3()] },
+  uLaserPos: { value: new THREE.Vector3() }, uLaserCol: { value: new THREE.Vector3() }
 };
 const LIGHT_GLSL = `
 uniform sampler2D uLightMap;
@@ -774,6 +791,11 @@ uniform vec2 uMapSize;
 uniform vec3 uFlashPos[12];
 uniform vec3 uFlashCol[12];
 uniform vec3 uTint;
+uniform vec3 uTorchPos[2];
+uniform vec4 uTorchDir[2];
+uniform vec3 uTorchCol[2];
+uniform vec3 uLaserPos;
+uniform vec3 uLaserCol;
 varying vec3 vWPos;
 varying vec3 vWNrm;
 vec3 bakedLight(vec3 p, vec3 n) {
@@ -790,6 +812,17 @@ vec3 bakedLight(vec3 p, vec3 n) {
     float d2 = dot(v, v);
     light += uFlashCol[i] * (0.3 + 0.7 * max(dot(n, v * inversesqrt(d2 + 0.001)), 0.0)) / (1.0 + d2 * 0.9);
   }
+  for (int i = 0; i < 2; i++) {                       // lanternas: foco central + halo em volta
+    vec3 v = p - uTorchPos[i];
+    float d = length(v);
+    vec3 u = v / (d + 0.001);
+    float c = dot(u, uTorchDir[i].xyz);
+    float spot = smoothstep(0.875, 0.945, c) * 0.2 + smoothstep(0.958, 0.988, c) * 0.95 + smoothstep(0.964, 0.969, c) * (1.0 - smoothstep(0.972, 0.979, c)) * 0.22;
+    float att = 1.0 / (1.0 + d * d * 0.05) * (1.0 - smoothstep(uTorchDir[i].w, uTorchDir[i].w + 0.8, d));
+    light += uTorchCol[i] * spot * att * (0.25 + 0.75 * max(dot(n, -u), 0.0));
+  }
+  vec3 lv = p - uLaserPos;
+  light += uLaserCol / (1.0 + dot(lv, lv) * 90.0);     // brilho do laser em volta do ponto
   return light;
 }
 vec3 shadeChar(vec3 base, vec3 p, vec3 n, float spec, float gloss) {
@@ -1268,11 +1301,31 @@ akParts((m, geo, part) => (part === 'mag' ? magMesh : gun).add(new THREE.Mesh(ge
 const dot = new THREE.Mesh(new THREE.SphereGeometry(.0016, 8, 8),        // ponto luminoso da massa de mira
   new THREE.MeshBasicMaterial({ color: new THREE.Color(.4, 5, .6) }));
 dot.position.set(0, .095, -.512); gun.add(dot);
-// módulo laser na lateral do guarda-mão
-box(gun, .026, .032, .085, 0x6b5f45, -.038, .014, -.31);
-const lens0 = new THREE.Mesh(new THREE.SphereGeometry(.005, 8, 8),
-  new THREE.MeshBasicMaterial({ color: new THREE.Color(5, .15, .1) }));
-lens0.position.set(-.038, .014, -.355); gun.add(lens0);
+// módulo laser na lateral esquerda do guarda-mão
+const tanMat = new THREE.MeshPhongMaterial({ color: 0x6b5f45, shininess: 18, specular: 0x222222 });
+const blackMat = new THREE.MeshPhongMaterial({ color: 0x141517, shininess: 45, specular: 0x555555 });
+function gunTube(r0, r1, len, material, x, y, z) {                 // cilindro apontado para a frente
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 20), material);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); gun.add(m); return m;
+}
+box(gun, .008, .02, .07, blackMat, -.027, .014, -.31);                              // trilho
+{ const body = new THREE.Mesh(new RoundedBoxGeometry(.026, .036, .092, 3, .005), tanMat); body.position.set(-.043, .015, -.308); gun.add(body); }
+box(gun, .02, .006, .05, blackMat, -.043, .035, -.30);                              // tampa de ajuste
+for (const z of [-.286, -.318]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(.0055, .0055, .008, 12), blackMat); k.position.set(-.043, .041, z); gun.add(k); }
+{ const k = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .01, 16), blackMat); k.rotation.z = Math.PI / 2; k.position.set(-.06, .015, -.285); gun.add(k); }
+gunTube(.0085, .0085, .012, blackMat, -.043, .015, -.355);                             // saída do feixe
+gunTube(.0055, .0055, .008, blackMat, -.043, .028, -.356);
+const lens0 = new THREE.Mesh(new THREE.SphereGeometry(.0045, 10, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, .15, .1) }));
+lens0.position.set(-.043, .015, -.362); gun.add(lens0);
+// lanterna no lado direito
+box(gun, .016, .02, .036, blackMat, .033, .014, -.31);                              // suporte
+gunTube(.0145, .0145, .088, blackMat, .052, .016, -.312);
+for (const z of [-.286, -.298, -.31]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.0148, .0016, 6, 20), blackMat); r.position.set(.052, .016, z); gun.add(r); }
+gunTube(.016, .022, .018, blackMat, .052, .016, -.365);
+gunTube(.022, .022, .018, blackMat, .052, .016, -.383);
+gunTube(.012, .012, .016, tanMat, .052, .016, -.261);                                  // botão traseiro
+const torchLens = new THREE.Mesh(new THREE.CircleGeometry(.018, 20), new THREE.MeshBasicMaterial({ color: 0x222a30 }));
+torchLens.position.set(.052, .016, -.3925); torchLens.rotation.y = Math.PI; gun.add(torchLens);
 // mãos com luvas e mangas camufladas
 const sleeveTex = CAMOS[0].clone(); sleeveTex.repeat.set(1.5, 2);
 const handTex = surface('#e0e0e0', (g, h, S) => {
@@ -1323,19 +1376,115 @@ const muzzle = new THREE.Mesh(new THREE.PlaneGeometry(.24, .24), new THREE.MeshB
   blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
 muzzle.position.set(0, .016, -.66); muzzle.visible = false; gun.add(muzzle);
 const vmFlash = new THREE.PointLight(0xffa040, 0, 3); vmFlash.position.set(0, .05, -.6); gun.add(vmFlash);
+const torchGlow = new THREE.Mesh(new THREE.PlaneGeometry(.11, .11), muzzle.material.clone());
+torchGlow.material.color.setRGB(1.6, 1.55, 1.4); torchGlow.position.set(.052, .016, -.398); torchGlow.visible = false; gun.add(torchGlow);
 
-/* ---------- Laser ---------- */
+/* ---------- Laser: feixe com névoa e poeira, ponto granulado e reflexo na parede ---------- */
+const LASERS = { red: { dot: [15, .5, .25], beam: [1.5, .05, .03], spill: [1.5, .04, .02], css: '#ff5a4a' },
+  green: { dot: [.7, 12, 1.6], beam: [.08, 1.15, .18], spill: [.04, 1.1, .12], css: '#5dff7e' } };
+const dotTex = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d'), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(.09, 'rgba(255,255,255,.95)'); grad.addColorStop(.2, 'rgba(255,255,255,.28)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 90; i++) {                       // granulado típico de laser
+    const a = rand(0, 6.28), r = rand(8, 34);
+    g.fillStyle = `rgba(255,255,255,${rand(.15, .75) * (1 - r / 40)})`;
+    g.beginPath(); g.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, rand(.8, 2.2), 0, 7); g.fill();
+  }
+  return new THREE.CanvasTexture(cv);
+})();
 const laserDot = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: glowTex, color: new THREE.Color(14, .35, .2), blending: THREE.AdditiveBlending,
+  map: dotTex, color: new THREE.Color(...LASERS.red.dot), blending: THREE.AdditiveBlending,
   depthTest: false, depthWrite: false, transparent: true, fog: false }));
 const beamGeo = new THREE.BufferGeometry();
-beamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
-const laserBeam = new THREE.Line(beamGeo, new THREE.LineBasicMaterial({
-  color: new THREE.Color(1.4, .03, .02), transparent: true, opacity: .22,
-  blending: THREE.AdditiveBlending, depthWrite: false }));
+beamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+beamGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1]), 2));
+beamGeo.setIndex([0, 1, 2, 2, 1, 3]);
+const laserBeam = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { uColor: { value: new THREE.Color(...LASERS.red.beam) }, uTime: { value: 0 }, uAlpha: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform vec3 uColor; uniform float uTime, uAlpha; varying vec2 vUv;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    float n(float x) { float i = floor(x), f = fract(x); return mix(h(vec2(i, 1.0)), h(vec2(i + 1.0, 1.0)), f * f * (3.0 - 2.0 * f)); }
+    void main() {
+      float x = vUv.x * vUv.x;
+      float core = exp(-x * 26.0), halo = exp(-x * 3.5) * 0.16;
+      float smoke = 0.25 + 1.15 * n(vUv.y * 4.0 - uTime * 0.7) * n(vUv.y * 15.0 + uTime * 1.9);
+      float dust = step(0.986, h(floor(vec2(vUv.y * 55.0 - uTime * 4.0, vUv.x * 3.0)))) * 2.2;
+      float fade = smoothstep(0.02, 0.35, vUv.y) * (1.0 / (1.0 + vUv.y * 0.09));
+      gl_FragColor = vec4(uColor * ((core + halo) * smoke + core * dust) * fade * uAlpha, 1.0);
+    }` }));
 laserBeam.frustumCulled = false;
 laserDot.visible = laserBeam.visible = false;
 scene.add(laserDot, laserBeam);
+let laserKind = 'red';
+function setLaserColor(kind) {
+  laserKind = LASERS[kind] ? kind : 'red';
+  const c = LASERS[laserKind];
+  laserDot.material.color.setRGB(...c.dot); laserBeam.material.uniforms.uColor.value.setRGB(...c.beam);
+  lens0.material.color.setRGB(...c.dot.map(v => v * .35));
+}
+function drawLaser(start, end, ads) {
+  const dir = end.clone().sub(start), len = dir.length(); dir.normalize();
+  const a = beamGeo.attributes.position, uv = beamGeo.attributes.uv;
+  [[start, .0022, 0], [end, .011, len]].forEach(([at, width, v], i) => {
+    const side = dir.clone().cross(camera.position.clone().sub(at)).normalize().multiplyScalar(width);
+    a.setXYZ(i * 2, at.x - side.x, at.y - side.y, at.z - side.z);
+    a.setXYZ(i * 2 + 1, at.x + side.x, at.y + side.y, at.z + side.z);
+    uv.setY(i * 2, v); uv.setY(i * 2 + 1, v);
+  });
+  a.needsUpdate = uv.needsUpdate = true;
+  laserBeam.material.uniforms.uTime.value = time;
+  laserBeam.material.uniforms.uAlpha.value = 1.15 * (1 - ads * .85);
+}
+
+/* ---------- Lanternas (a minha e a do parceiro) ---------- */
+const allyGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(7, 6.6, 5.8), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+allyGlow.scale.setScalar(.5); allyGlow.visible = false; scene.add(allyGlow);
+function updateTorches() {
+  const U = lightUniforms, live = state !== 'menu', mine = live && player.alive && player.torch;
+  U.uTorchCol.value[0].set(1, .95, .86).multiplyScalar(mine ? 4.2 * (1 + Math.sin(time * 23) * .012) : 0);
+  if (mine) {
+    const q = aimQuat(), fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
+    U.uTorchPos.value[0].set(.2, -.17, 0).applyQuaternion(q).add(eyePos());
+    U.uTorchDir.value[0].set(fwd.x, fwd.y, fwd.z, 100);
+  } else U.uLaserCol.value.multiplyScalar(live && player.alive ? 1 : 0);
+  torchGlow.visible = mine;
+  torchLens.material.color.setRGB(...(mine ? [9, 8.6, 7.6] : [.016, .022, .028]));
+  const theirs = live && !!ally?.alive && !!ally.torch;
+  U.uTorchCol.value[1].set(1, .95, .86).multiplyScalar(theirs ? 3 : 0);
+  allyGlow.visible = theirs;
+  if (theirs) {
+    const from = ally.model.muzzle.getWorldPosition(new THREE.Vector3());
+    const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(ally.pitch, ally.yaw, 0, 'YXZ'));
+    const body = new THREE.Vector3(ally.pos.x, from.y, ally.pos.z);
+    // a luz dele não atravessa paredes: o alcance para no que estiver na frente
+    const reach = Math.max(...[-.3, 0, .3].map(a => rayWorld(body, fwd.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a), 30).t));
+    U.uTorchPos.value[1].copy(body);
+    U.uTorchDir.value[1].set(fwd.x, fwd.y, fwd.z, reach + .3);
+    allyGlow.position.copy(from).addScaledVector(fwd, .04);
+  }
+  if (!live || !player.alive) U.uLaserCol.value.set(0, 0, 0);
+}
+
+/* ---------- Escuridão: o quanto cada jogador está visível ---------- */
+function glowAt(x, z) {                          // luz fixa + reatores, lâmpadas falhando e faíscas
+  let lum = lightAt(x, z);
+  const at = new THREE.Vector3(x, 1.1, z);
+  for (const l of [...amb.lights, ...amb.bursts.map(b => b.light)]) {
+    const k = (l.now || 0) * .45 / (1 + at.distanceToSquared(l.pos) * .9);
+    if (k > .03 && visible(at, l.pos)) lum += k;
+  }
+  return lum;
+}
+function exposureOf(t) {                         // 0 = sumido no escuro, 1 = totalmente visível
+  if (t.torch || time - (t.shotAt ?? -9) < .7) return 1;
+  const v = smooth(clamp((glowAt(t.pos.x, t.pos.z) - .1) / .38, 0, 1));
+  return t.laser ? Math.max(v, .12) : v;         // o laser ligado denuncia um pouco
+}
 
 /* ---------- Efeitos ---------- */
 const effects = [];
@@ -1545,7 +1694,7 @@ const player = {};
 function resetPlayer() {
   Object.assign(player, {
     pos: new THREE.Vector3(playerStart.x, 0, playerStart.z), vel: new THREE.Vector3(),
-    yaw: 0, pitch: 0, aimX: 0, aimY: 0, crouching: false, eye: 1.52, lean: 0, laser: true, shake: 0, dead: 0, runPose: 0, sprinting: false,
+    yaw: 0, pitch: 0, aimX: 0, aimY: 0, crouching: false, eye: 1.52, lean: 0, laser: true, torch: false, shotAt: -9, shake: 0, dead: 0, runPose: 0, sprinting: false,
     body: newBody(), blood: 100, armor: 100, pain: 0, painkiller: 0, stamina: 100, exhausted: false,
     ammo: GUN.mag, reserve: GUN.reserve, auto: true, cooldown: 0, ads: 0, recoil: 0, kick: 0,
     trigger: false, aiming: false, action: null, bob: 0, stepDist: 0,
@@ -1643,7 +1792,7 @@ function playerShoot() {
     cancelAction('Tratamento interrompido');
   }
   if (player.ammo <= 0) { click(); player.cooldown = .25; player.trigger = false; message('Carregador vazio — R'); return; }
-  player.ammo--; player.shots++; player.cooldown += 60 / GUN.rpm;
+  player.ammo--; player.shots++; player.cooldown += 60 / GUN.rpm; player.shotAt = time;
 
   const speed = Math.hypot(player.vel.x, player.vel.z);
   let spread = lerp(player.laser ? .014 : .028, .0025, player.ads) + speed * lerp(.006, .0022, player.ads) + armPenalty() * .025 + player.kick * .006;
@@ -2272,11 +2421,14 @@ function botLook(b, t0) {
   const dx = t0.pos.x - b.pos.x, dz = t0.pos.z - b.pos.z, d = Math.hypot(dx, dz);
   const off = Math.abs(angleDiff(Math.atan2(-dx, -dz), b.yaw));
   if (d > 38 || (off > (b.state === 'combat' ? 2.0 : 1.05) && d > 1.8)) return null;
+  const lit = exposureOf(t0);                    // no escuro só enxergam bem de perto
+  const range = (2.4 + 35.6 * lit ** 1.5) * (t0.crouching && lit < 1 ? .8 : 1) * (b.sees ? 1.35 : 1);
+  if (d > range) return null;
   const c = t0.crouching, lx = Math.cos(t0.yaw) * t0.lean, lz = -Math.sin(t0.yaw) * t0.lean;
   for (const y of [c ? .82 : 1.32, c ? 1.12 : 1.66, c ? .3 : .5]) {
     const lean = y > .6 ? 1 : 0;
     const t = new THREE.Vector3(t0.pos.x + lx * lean, y, t0.pos.z + lz * lean);
-    if (visible(eye, t)) return { point: t, dist: d, off, target: t0 };
+    if (visible(eye, t)) return { point: t, dist: d, off, target: t0, lit };
   }
   return null;
 }
@@ -2354,6 +2506,7 @@ function updateBot(b, dt) {
     if (view) {
       let rate = clamp(14 / (view.dist + 2), .5, 4) * (view.off > .7 ? .6 : 1);
       if (view.target.crouching) rate *= .65;
+      rate *= .35 + .65 * view.lit;
       b.target = view.target;
       b.aware = Math.min(1, b.aware + rate * .08 * 1.6);
       if (b.aware >= 1 || b.state === 'combat') {
@@ -2446,11 +2599,15 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') player.crouching = false;
   if (e.code === 'KeyR') reload();
   if (e.code === 'KeyF') toggleLaser();
+  if (e.code === 'KeyT') toggleTorch();
   if (e.code === 'KeyV') { player.auto = !player.auto; click(); }
   const med = { Digit1: 'bandage', Digit2: 'tourniquet', Digit3: 'medkit', Digit4: 'painkiller' }[e.code];
   if (med) useMed(med);
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (state === 'play') e.preventDefault(); });
+function toggleTorch() {
+  player.torch = !player.torch; click(1700, .3); message(player.torch ? 'Lanterna ligada: eles vão te ver' : 'Lanterna desligada');
+}
 function toggleLaser() {
   player.laser = !player.laser; click(2200, .2); message(player.laser ? 'Laser ligado' : 'Laser desligado');
 }
@@ -2522,6 +2679,7 @@ const TOUCH = {
   leanL:  { down: () => pad.lean = pad.lean < 0 ? 0 : -1 },
   leanR:  { down: () => pad.lean = pad.lean > 0 ? 0 : 1 },
   laser:  { down: () => toggleLaser() },
+  torch:  { down: () => toggleTorch() },
   mode:   { down: () => { player.auto = !player.auto; click(); } },
   pause:  { up: () => pauseGame() }
 };
@@ -2654,7 +2812,7 @@ function showEnd({ win, cause }) {
 }
 
 /* ===================== MULTIPLAYER (conexão direta via WebRTC) ===================== */
-const NET_VERSION = 2, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
+const NET_VERSION = 3, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
 const PAUSE_SOLO = 'A missão está parada.';
 /* tudo o que vem do outro jogador é conferido antes de usar */
 const num = (v, min = -1000, max = 1000) => Number.isFinite(v) ? clamp(v, min, max) : 0;
@@ -2847,7 +3005,7 @@ function netStep(dt) {
   net.tick = .05;                                             // 20 vezes por segundo
   const p = player, a = p.action;
   netSend({ t: 'p', x: p.pos.x, z: p.pos.z, yaw: p.yaw + p.aimX, pitch: p.pitch + p.aimY, c: p.crouching, lean: p.lean,
-    vx: p.vel.x, vz: p.vel.z, alive: p.alive, reload: a?.name === 'reload' ? (1 - a.t / a.dur) * 2.6 : 0 });
+    vx: p.vel.x, vz: p.vel.z, alive: p.alive, fl: p.torch, lz: p.laser, reload: a?.name === 'reload' ? (1 - a.t / a.dur) * 2.6 : 0 });
   if (!net.guest && net.mode === 'coop')
     netSend({ t: 'bots', list: bots.map(b => [b.pos.x, b.pos.z, b.yaw, b.alive, b.crouching, b.sees,
       b.state === 'combat' || b.state === 'hunt' || b.aware > .3, b.reload, b.aim?.x || 0, b.aim?.y || 0, b.aim?.z || 0]) });
@@ -2882,7 +3040,7 @@ function onMessage(m) {
   if (m.t === 'p') {
     ally.to = { x: num(m.x, 0, 40), z: num(m.z, 0, 35), yaw: num(m.yaw) };
     ally.pitch = num(m.pitch, -1.5, 1.5); ally.lean = num(m.lean, -.5, .5); ally.crouching = !!m.c;
-    ally.vel.x = num(m.vx, -8, 8); ally.vel.z = num(m.vz, -8, 8); ally.reload = num(m.reload, 0, 2.6);
+    ally.torch = !!m.fl; ally.laser = !!m.lz; ally.vel.x = num(m.vx, -8, 8); ally.vel.z = num(m.vz, -8, 8); ally.reload = num(m.reload, 0, 2.6);
     if (m.alive === true && !ally.alive && !(ally.deadT > performance.now() - 1000)) {      // voltou ao jogo
       removeAvatar(); ally = makeAvatar([num(m.x, 0, 40), num(m.z, 0, 35)]);
       ally.to.yaw = ally.yaw = num(m.yaw);
@@ -2897,7 +3055,7 @@ function onMessage(m) {
   } else if (m.t === 'shot') {
     const end = point(m.end), from = ally.model.muzzle.getWorldPosition(new THREE.Vector3());
     tracer(from, end, 0xffe2a0); addFlash(from, 2.4); burst(end, 0xcdbf9f, 3);
-    ally.model.flash.visible = true; ally.flashT = .05; ally.kick = 1;
+    ally.model.flash.visible = true; ally.flashT = .05; ally.kick = 1; ally.shotAt = time;
     shotSound(ally.pos); makeNoise(ally.pos, 32);
   } else if (m.t === 'dmg') {
     const allowed = net.mode === 'pvp' || net.guest;                    // sem fogo amigo no cooperativo
@@ -2955,9 +3113,9 @@ function drawStatic(t) {
 function startHiss(duration) {
   if (!actx) return;
   const now = actx.currentTime, src = actx.createBufferSource(), filter = actx.createBiquadFilter(), gain = actx.createGain();
-  src.buffer = noiseBuf; src.loop = true; filter.type = 'highpass'; filter.frequency.value = 900;
-  gain.gain.setValueAtTime(.001, now); gain.gain.exponentialRampToValueAtTime(.22, now + .05);
-  gain.gain.setValueAtTime(.22, now + duration - .15); gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+  src.buffer = noiseBuf; src.loop = true; filter.type = 'bandpass'; filter.frequency.value = 2200; filter.Q.value = .5;
+  gain.gain.setValueAtTime(.001, now); gain.gain.exponentialRampToValueAtTime(.05, now + .05);
+  gain.gain.setValueAtTime(.05, now + duration - .15); gain.gain.exponentialRampToValueAtTime(.001, now + duration);
   src.connect(filter).connect(gain).connect(master); src.start(now); src.stop(now + duration);
   hiss = src;
 }
@@ -3156,8 +3314,12 @@ function updateHud(dt) {
   html('mode', p.auto ? 'AUTO' : 'SEMI');
   roundEls.forEach((el, i) => setClass(el, i < p.ammo ? '' : 'spent'));
   setClass($('ammo'), p.ammo === 0 ? 'empty' : p.ammo <= 8 ? 'low' : '');
-  html('laserTag', p.laser ? 'Laser ● ligado' : 'Laser ○ desligado');
-  setClass($('laserTag'), p.laser ? '' : 'off');
+  html('laserTag', `<span class="${p.laser ? '' : 'off'}" style="color:${p.laser ? LASERS[laserKind].css : ''}">Laser ${p.laser ? '●' : '○'}</span> &nbsp; <span class="${p.torch ? 'lit' : 'off'}">Lanterna ${p.torch ? '●' : '○'}</span>`);
+  if ((stealthWait -= dt) <= 0) {
+    stealthWait = .15;
+    const v = exposureOf(p), k = v < .2 ? 0 : v < .6 ? 1 : 2;
+    html('stealth', ['◌ OCULTO', '◐ PENUMBRA', '● EXPOSTO'][k]); setClass($('stealth'), 's' + k);
+  }
   $('reloadHint').style.display = p.alive && p.ammo === 0 && p.reserve > 0 && !p.action ? 'block' : 'none';
   // missão
   const alive = bots.filter(b => b.alive).length;
@@ -3192,14 +3354,14 @@ function updateHud(dt) {
   $('vignette').style.opacity = clamp(hurt * .7 + (hurting() ? p.pain / 220 : 0), 0, .9) * pulse;
   $('dim').style.opacity = clamp((70 - p.blood) / 55, 0, .95);
   if (mobile) {                                   // botões de toque mostram o que está ativo
-    const on = { ads: p.aiming, crouch: p.crouching, leanL: pad.lean < 0, leanR: pad.lean > 0, laser: p.laser };
+    const on = { ads: p.aiming, crouch: p.crouching, leanL: pad.lean < 0, leanR: pad.lean > 0, laser: p.laser, torch: p.torch };
     for (const el of touchButtons) if (el.dataset.btn in on) el.classList.toggle('on', on[el.dataset.btn]);
     html('bMode', p.auto ? 'AUTO' : 'SEMI');
   }
 }
 
 /* ===================== LOOP ===================== */
-let time = 0;
+let time = 0, stealthWait = 0;
 const lens = { yaw: 0, pitch: 0, motion: new THREE.Vector2(), focus: 5, adapt: 1 };
 const halfTan = cam => Math.tan(cam.fov * Math.PI / 360);
 /* ponto desenhado na arma -> ponto do mundo que aparece no mesmo lugar da tela */
@@ -3259,13 +3421,14 @@ function updateCamera(dt) {
   if (ally?.alive) dist = rayBot(origin, aim, ally, dist)?.t ?? dist;
   const hit = origin.clone().addScaledVector(aim, Math.max(dist - .02, .05));
   laserDot.visible = laserBeam.visible = p.laser && p.alive && !p.sprinting && !p.action;
+  lightUniforms.uLaserCol.value.set(0, 0, 0);
   if (laserDot.visible) {
     laserDot.position.copy(hit);
-    laserDot.scale.setScalar(.028 + camera.position.distanceTo(hit) * .0075);
-    const start = vmToWorld(lens0.getWorldPosition(new THREE.Vector3()));
-    beamGeo.attributes.position.array.set([start.x, start.y, start.z, hit.x, hit.y, hit.z]);
-    beamGeo.attributes.position.needsUpdate = true;
-    laserBeam.material.opacity = .22 * (1 - p.ads * .9);
+    laserDot.scale.setScalar((.05 + camera.position.distanceTo(hit) * .012) * rand(.93, 1.07));
+    laserDot.material.rotation = rand(-.25, .25);
+    drawLaser(vmToWorld(lens0.getWorldPosition(new THREE.Vector3())), hit, p.ads);
+    lightUniforms.uLaserPos.value.copy(hit).addScaledVector(aim, -.04);
+    lightUniforms.uLaserCol.value.fromArray(LASERS[laserKind].spill);
   }
 
   // foco, borrão de movimento e adaptação à luz
@@ -3276,8 +3439,8 @@ function updateCamera(dt) {
   lens.yaw = camera.rotation.y; lens.pitch = camera.rotation.x;
   const here = lightAt(p.pos.x, p.pos.z);
   const seen = (here + lightAt(hit.x - aim.x * .3, hit.z - aim.z * .3)) / 2;
-  lens.adapt = damp(lens.adapt, clamp(.78 / (seen + .3), .82, 1.4), 1.2, dt);
-  vmHemi.intensity = .65 + here * 1.7; vmSun.intensity = .45 + here * 1.2;
+  lens.adapt = damp(lens.adapt, p.torch ? .92 : clamp(.65 / (seen + .4), .82, 1.15), 1.2, dt);
+  vmHemi.intensity = .3 + here * 1.8 + (p.torch ? .25 : 0); vmSun.intensity = .18 + here * 1.3;
   vmFlash.intensity = muzzle.visible ? 1.2 : 0;
 }
 
@@ -3340,6 +3503,7 @@ function loadMap(i) {
 const still = new THREE.Vector2();
 function render(now) {
   const p = player, live = state !== 'menu', blur = +$('blur').value;
+  updateTorches();
   renderer.setRenderTarget(rtWorld); renderer.clear(); renderer.render(scene, camera);
   renderer.setRenderTarget(rtGun); renderer.setClearColor(0x000000, 0); renderer.clear();
   gunPivot.visible = live && p.alive;       // renderiza sempre: senão a última imagem da arma fica congelada
@@ -3353,7 +3517,7 @@ function render(now) {
   quad.material = blurMat; renderer.setRenderTarget(rtLens); renderer.render(postScene, postCam);
   const c = camMat.uniforms;
   c.uTime.value = now / 1000;
-  c.uExposure.value = .64 * $('bright').value * (live ? lens.adapt : shot.exposure * shotFade());
+  c.uExposure.value = .5 * $('bright').value * (live ? lens.adapt : shot.exposure * shotFade());
   c.uSat.value = .82 * (live ? 1 - clamp((75 - p.blood) / 60, 0, .9) : 1);
   quad.material = camMat; renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
@@ -3403,12 +3567,19 @@ function applyMode() {
   for (const id of ['diff', 'count', 'blur', 'bright', 'quality']) $(id).value = preset[id];
   for (const id of ['free', 'crosshair']) $(id).checked = preset[id];
   $('device').value = devicePref;
+  $('backMobile').hidden = !(window.cqbTouchDevice && !mobile);
   TITLES.exit[1] = 'O navegador não deixou o jogo fechar a aba.\n' +
     (mobile ? 'Feche a aba pelo próprio navegador.' : 'Pressione Ctrl + W para fechá-la.');
   quality = preset.quality;
   applyQuality();
 }
 $('device').addEventListener('change', e => { devicePref = e.target.value; store.set('cqb.aparelho', devicePref); applyMode(); });
+$('backMobile').addEventListener('click', () => {
+  devicePref = 'auto'; store.set('cqb.aparelho', devicePref); applyMode();
+  $('notice').textContent = '';
+});
+$('lasercor').addEventListener('change', e => { setLaserColor(e.target.value); store.set('cqb.laser', laserKind); });
+setLaserColor(store.get('cqb.laser')); $('lasercor').value = laserKind;
 $('quality').addEventListener('change', e => { quality = e.target.value; applyQuality(); });
 applyMode();
 showScreen('main');
@@ -3416,7 +3587,7 @@ requestAnimationFrame(loop);
 window.__ready = true;
 
 // acesso para depuração no console (F12)
-window.cqb = { updateAmbient, STATIC_AT, amb, get death() { return death; }, camera, die, hostRoom, joinRoom, hostStart, get net() { return net; }, get ally() { return ally; }, loadMap, MAPS, pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
+window.cqb = { toggleTorch, exposureOf, botLook, lightUniforms, updateAmbient, STATIC_AT, amb, get death() { return death; }, camera, die, hostRoom, joinRoom, hostStart, get net() { return net; }, get ally() { return ally; }, loadMap, MAPS, pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
   get state() { return state; }, set god(v) { god = v; } };
 </script>
 <!-- ===================== PEERJS (conexão direta) ===================== -->
