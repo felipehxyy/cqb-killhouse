@@ -358,7 +358,7 @@
     <div id="modeDesc"></div>
     <button class="primary" data-act="map0">KILLHOUSE</button>
     <button class="primary" data-act="map1">ARMAZÉM</button>
-    <button class="primary" data-act="map2">LABORATÓRIO</button>
+    <button class="primary" data-act="map2">LABORATÓRIO EM RUÍNAS</button>
     <button class="primary" data-act="map4" id="mapCustom" hidden></button>
     <button data-act="back">VOLTAR</button>
   </div>
@@ -372,7 +372,7 @@
   <div class="screen" id="s-host" hidden>
     <div id="roomCode"></div>
     <label class="opt">Modo <select id="mpMode"><option value="coop">Cooperativo</option><option value="pvp">1 contra 1</option></select></label>
-    <label class="opt">Mapa <select id="mpMap"><option value="0">Killhouse</option><option value="1">Armazém</option><option value="2">Laboratório</option></select></label>
+    <label class="opt">Mapa <select id="mpMap"><option value="0">Killhouse</option><option value="1">Armazém</option><option value="2">Laboratório em ruínas</option></select></label>
     <div class="netmsg" id="hostMsg"></div>
     <button class="primary" data-act="mpstart" id="mpStart" disabled>COMEÇAR PARTIDA</button>
     <button data-act="mpcancel">CANCELAR</button>
@@ -641,29 +641,32 @@ const MAPS = [
     lamps: [[6, 3], [16, 6], [3, 11], [16, 11], [4, 17], [22, 17]] }
 ];
 MAPS[1].theme = 'depot';
-MAPS.push({ name: 'Laboratório', theme: 'lab', ambient: .004, power: .55, tint: [.66, .82, 1], lampColor: [1.8, 2.4, 3],
-  lamps: [[3, 3], [21, 2], [4, 16], [20, 16], [12, 8], [12, 15]], broken: [[11, 2, 0], [3, 9, 1], [20, 8, 0], [12, 19, 0], [4, 18, 1], [22, 18, 0], [12, 4, 1]], wires: [[4, 5], [15, 4], [18, 10], [6, 16], [18, 17], [12, 12], [3, 14]],
+MAPS.push({ name: 'Laboratório em ruínas', theme: 'ruins', outdoor: true, lamps: [],
+  height: ['3333333333333333333333333', '3333333333333333366666663', '3333333333333333366666663', '3333333333333333366666663', '3333333333333333366666663', '3333333333333333366666663', '3333333333333333333333333', '3333333333333333333333333', '3333333333333333333333333', '3333333333333333333333333', '3333333333333333333333333', '3333333333333333333333333', '3333333333333333333333333', '3333333333333333333333333', '0000000000000000000000000', '0000000001111100000000000', '0000000011222110000000000', '0111100001111100000000000', '0000000000000000000011110', '0000000000000000011222220', '0000000000000000000000000'],
+  roof: ['0000000000000000000000000', '0111111100000000000000000', '0111111100000000000000000', '0111111100000000000000000', '0111111100000000000000000', '0111111100000000000000000', '0000000000000000000000000', '0000000001111111000000000', '0000000001111111000000000', '0000000001111111000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000', '0000000000000000000000000'],
+  sites: [[12, 4]], exits: [[22, 15]],
+  plates: [['RECEPÇÃO', 12, 13], ['LAB. ÚMIDO', 2, 6], ['QUÍMICA', 22, 6], ['SERVIDORES', 2, 0], ['AMOSTRAS', 10, 0, '#6a2b22'], ['MIRANTE', 19, 0], ['SETOR 07', 22, 13, '#6a5a1e']],
   grid: [
-    "#########################",
-    "#.....#.........#.......#",
-    "#.B...#..cc.....#...B...#",
-    "#.....#.....B...#..R.R..#",
-    "#........R...R..........#",
-    "#.....#.........#..R.R..#",
-    "###.###..c...c..###.#####",
-    "#.......###.###.........#",
-    "#.cc....#.....#....cc...#",
-    "#.....B.#.R.R.#.B.......#",
-    "#...........B.......#...#",
-    "#..R....#.R.R.#.....#.B.#",
-    "#.......#.....#.....#...#",
-    "###.#######.#####.#######",
-    "#.......#.......#.......#",
-    "#..cc...#...B...#..c..B.#",
+    "############D############",
+    "#AA.AA.A#K..B..K#M..B..A#",
+    "#.......#.......W.......#",
+    "#AA.AA.....TTT.KW..TT...#",
+    "#.......#.......#B.....E#",
+    "#AA...AA#K.....K#A....AA#",
+    "####.WW##W#...#W####^####",
+    "#......A#.......#G.....G#",
+    "#TTT.T..W.TT.TT.......GG#",
+    "#......B....B...W.KK.B..#",
+    "#TTT.T..W.TT.TT.#.KK....#",
+    "#.......#...........TT..#",
+    "#A.....E#E.....A#M.BM..M#",
+    "#WW#^##W#WW#^#WW#W^#WW#W#",
     "#.......................#",
-    "#.......#..R.R..#.......#",
-    "#.P.....#.......#..cc...#",
-    "#.......#.......#.......#",
+    "#..c....E.......c....E..#",
+    "#......c....B.......c...#",
+    "#.EE.......c....B.....E.#",
+    "#.P...c.........c.......#",
+    "#......E.........E......#",
     "#########################"
   ] });
 const RANGE_MAP = MAPS.push({ name: 'Estande', theme: 'depot', range: true, ambient: .22, power: 2,
@@ -673,8 +676,35 @@ const RANGE_MAP = MAPS.push({ name: 'Estande', theme: 'depot', range: true, ambi
 let mapIndex = 0, MAP = MAPS[0].grid.slice();   // cópia: caixotes quebrados somem daqui      // todos os mapas têm o mesmo tamanho
 const CELL = 1.5, WALL_H = 3, CRATE_H = 1.3;
 const COLS = MAP[0].length, ROWS = MAP.length;
-const solid = (c, r) => c < 0 || r < 0 || c >= COLS || r >= ROWS || MAP[r][c] === '#' || MAP[r][c] === 'c' || MAP[r][c] === 'R';
+const SOLID = '#cRWDTAKGME';                       // paredes, janelas, portas e móveis
+const PROPS = { T: .95, A: 2.05, K: 2.25, G: 1.55, M: 1.38, E: .6 };
+const solid = (c, r) => c < 0 || r < 0 || c >= COLS || r >= ROWS || SOLID.includes(MAP[r][c]);
 const cellCenter = (c, r) => ({ x: (c + .5) * CELL, z: (r + .5) * CELL });
+/* ---------- Alturas: cada casa tem um nível; escadas sobem aos poucos ---------- */
+const LV = .3, CLIMB = .38;                          // 1 nível dá para subir andando; mais que isso, só por escada
+const STAIRS = { '^': [0, -1], 'v': [0, 1], '>': [1, 0], '<': [-1, 0] };
+const roofed = (c, r) => MAPS[mapIndex].roof?.[r]?.[c] === '1';
+function levelAt(c, r) { const h = MAPS[mapIndex].height; return h ? (+h[r]?.[c] || 0) * LV : 0; }
+function floorIn(c, r, x, z) {                       // altura do chão num ponto de uma casa
+  const dir = STAIRS[MAP[r]?.[c]];
+  if (!dir) return levelAt(c, r);
+  const low = levelAt(c - dir[0], r - dir[1]), high = levelAt(c + dir[0], r + dir[1]);
+  const t = clamp(.5 + (x / CELL - c - .5) * dir[0] + (z / CELL - r - .5) * dir[1], 0, 1);
+  return lerp(low, high, t);
+}
+function floorAt(x, z) { if (!MAPS[mapIndex].height) return 0; const c = Math.floor(x / CELL), r = Math.floor(z / CELL); return floorIn(c, r, x, z); }
+function stepOk(c, r, x, y) {                        // dá para passar de uma casa para a vizinha?
+  if (!MAPS[mapIndex].height) return true;
+  const px = (c + x + 1) / 2 * CELL, pz = (r + y + 1) / 2 * CELL;
+  return Math.abs(floorIn(c, r, px, pz) - floorIn(x, y, px, pz)) <= CLIMB;
+}
+/* parede dos mapas abertos: começa no piso mais alto ao lado e tem o topo irregular */
+function wallSpan(c, r) {
+  let base = 0;
+  for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) if (MAP[y]?.[x] !== undefined && MAP[y][x] !== '#') base = Math.max(base, levelAt(x, y));
+  const edge = r === 0 || c === 0 || r === ROWS - 1 || c === COLS - 1, covered = [[c, r], [c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]].some(([x, y]) => roofed(x, y));
+  return { base, top: base + (covered || edge || MAP[r][c] !== '#' ? WALL_H : WALL_H - .75 + ((c * 37 + r * 61) % 10) / 10 * .95) };
+}
 const toCell = (x, z) => ({ c: Math.floor(x / CELL), r: Math.floor(z / CELL) });
 
 const colliders = [];       // caixas {min:[x,y,z], max:[x,y,z], kind}
@@ -682,17 +712,40 @@ const playerStart = { x: 0, z: 0 };
 const botSpawns = [], freeCells = [];
 function buildGrid() {
   colliders.length = botSpawns.length = freeCells.length = 0;
+  const open = MAPS[mapIndex].outdoor;
+  const box = (x0, y0, z0, x1, y1, z1, kind) => { if (y1 - y0 > .01) colliders.push({ min: [x0, y0, z0], max: [x1, y1, z1], kind }); };
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      const ch = MAP[r][c];
-      if (ch === 'P') Object.assign(playerStart, cellCenter(c, r));
+      const ch = MAP[r][c], p = cellCenter(c, r);
+      if (ch === 'P') Object.assign(playerStart, p);
       if (ch === 'B') botSpawns.push({ c, r });
-      if (!solid(c, r)) freeCells.push({ c, r });
+      if (!solid(c, r) && !STAIRS[ch]) freeCells.push({ c, r });
       if (ch === 'c' || ch === 'R') {
-        const p = cellCenter(c, r), h = CELL * .48;
-        colliders.push({ min: [p.x - h, 0, p.z - h], max: [p.x + h, ch === 'c' ? CRATE_H : WALL_H, p.z + h], kind: ch === 'c' ? 'crate' : 'reactor' });
+        const h = CELL * .48, base = levelAt(c, r);
+        box(p.x - h, base, p.z - h, p.x + h, base + (ch === 'c' ? CRATE_H : WALL_H), p.z + h, ch === 'c' ? 'crate' : 'reactor');
       }
+      if (!MAPS[mapIndex].height) continue;
+      const x0 = c * CELL, z0 = r * CELL, x1 = x0 + CELL, z1 = z0 + CELL;
+      if (PROPS[ch]) { const h = ch === 'E' ? .6 : CELL * .46, base = levelAt(c, r); box(p.x - h, base, p.z - h, p.x + h, base + PROPS[ch], p.z + h, 'prop'); }
+      if (STAIRS[ch]) {                                 // cinco degraus
+        const [dx, dz] = STAIRS[ch];
+        for (let k = 0; k < 5; k++) {
+          const a = k / 5, b = (k + 1) / 5;
+          const sx0 = dx > 0 ? x0 + a * CELL : dx < 0 ? x1 - b * CELL : x0, sx1 = dx > 0 ? x0 + b * CELL : dx < 0 ? x1 - a * CELL : x1;
+          const sz0 = dz > 0 ? z0 + a * CELL : dz < 0 ? z1 - b * CELL : z0, sz1 = dz > 0 ? z0 + b * CELL : dz < 0 ? z1 - a * CELL : z1;
+          box(sx0, 0, sz0, sx1, floorIn(c, r, (sx0 + sx1) / 2, (sz0 + sz1) / 2), sz1, 'floor');
+        }
+      } else if (ch !== '#' && ch !== 'D') box(x0, 0, z0, x1, levelAt(c, r), z1, 'floor');
+      if (ch === 'W') {                                 // janela: peitoril, verga e um vão para olhar e atirar
+        const { base } = wallSpan(c, r);
+        box(x0, 0, z0, x1, base + 1, z1, 'wall'); box(x0, base + 2.15, z0, x1, base + WALL_H, z1, 'wall');
+        const across = !'#WD'.includes(MAP[r - 1]?.[c] ?? '#') || !'#WD'.includes(MAP[r + 1]?.[c] ?? '#');
+        for (const side of [0, 1]) if (across) box(side ? x1 - .1 : x0, base + 1, z0, side ? x1 : x0 + .1, base + 2.15, z1, 'wall'); else box(x0, base + 1, side ? z1 - .1 : z0, x1, base + 2.15, side ? z1 : z0 + .1, 'wall');
+      }
+      if (ch === '#' || ch === 'D') box(x0, 0, z0, x1, open ? wallSpan(c, r).top : WALL_H, z1, 'wall');
+      if (roofed(c, r)) box(x0, levelAt(c, r) + WALL_H, z0, x1, levelAt(c, r) + WALL_H + .16, z1, 'roof');
     }
+    if (MAPS[mapIndex].height) continue;
     for (let c = 0; c < COLS; c++) {          // junta paredes vizinhas em uma só caixa
       if (MAP[r][c] !== '#') continue;
       let e = c; while (e + 1 < COLS && MAP[r][e + 1] === '#') e++;
@@ -707,20 +760,24 @@ function keepReachable() {
   while (queue.length) {
     const { c, r } = queue.pop();
     for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]])
-      if (!solid(x, y) && !seen.has(x + ',' + y)) { seen.add(x + ',' + y); queue.push({ c: x, r: y }); }
+      if (!solid(x, y) && !seen.has(x + ',' + y) && stepOk(c, r, x, y)) { seen.add(x + ',' + y); queue.push({ c: x, r: y }); }
   }
   for (const list of [freeCells, botSpawns]) for (let i = list.length - 1; i >= 0; i--) if (!seen.has(list[i].c + ',' + list[i].r)) list.splice(i, 1);
 }
 buildGrid(); keepReachable();
 
 /* Colisão círculo x grade */
-function collide(pos, radius) {
-  const { c, r } = toCell(pos.x, pos.z);
+function collide(pos, radius, feet = floorAt(pos.x, pos.z)) {
+  const { c, r } = toCell(pos.x, pos.z), hills = !!MAPS[mapIndex].height;
   for (let j = r - 1; j <= r + 1; j++) for (let i = c - 1; i <= c + 1; i++) {
-    if (!solid(i, j)) continue;
-    const half = MAP[j]?.[i] === 'c' ? CELL * .48 : CELL * .5;
+    let half = CELL * .5;
+    if (solid(i, j)) {
+      const ch = MAP[j]?.[i];
+      half = ch === 'c' ? CELL * .48 : PROPS[ch] ? CELL * (ch === 'E' ? .4 : .46) : CELL * .5;
+    } else if (!hills || (i === c && j === r)) continue;
     const m = cellCenter(i, j);
     const nx = clamp(pos.x, m.x - half, m.x + half), nz = clamp(pos.z, m.z - half, m.z + half);
+    if (!solid(i, j) && floorIn(i, j, nx, nz) <= feet + CLIMB) continue;        // degrau alto demais funciona como parede
     const dx = pos.x - nx, dz = pos.z - nz, d = Math.hypot(dx, dz);
     if (d > 1e-6 && d < radius) { pos.x += dx / d * (radius - d); pos.z += dz / d * (radius - d); }
   }
@@ -856,6 +913,15 @@ function bakeLight() {
   }
   const ambient = MAPS[mapIndex].ambient ?? .007, power = MAPS[mapIndex].power ?? .85;
   for (let k = 0; k < N; k++) if (free[k]) lum[k] = (lum[k] * power + ambient + .12 * power * bounce[k]) * CFG.light;
+  if (MAPS[mapIndex].outdoor) for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) {   // céu aberto: luz do dia e sombra das paredes
+    const k = j * LW + i, x = (i + .5) / LRES, z = (j + .5) / LRES;
+    if (!free[k]) continue;
+    const cell = toCell(x, z);
+    let v = .66;
+    if (roofed(cell.c, cell.r)) v = .065; else if (blocked(x, z, x - 1.9, z - 1.5)) v = .34;
+    lum[k] = v * CFG.light; dx[k] = -.45; dz[k] = -.36;
+  }
+  if (MAPS[mapIndex].outdoor) for (let pass = 0; pass < 3; pass++) { const prev = lum.slice(); for (let k = LW + 1; k < N - LW - 1; k++) if (free[k]) { let sum = 0, n = 0; for (const o of [0, -1, 1, -LW, LW]) if (free[k + o]) { sum += prev[k + o]; n++; } lum[k] = sum / n; } }
   const filled = free.slice();                              // evita bordas pretas junto às paredes
   for (let pass = 0; pass < 4; pass++) {
     const add = [];
@@ -1122,20 +1188,21 @@ function theme(name) {
 }
 const level = new THREE.Group(); scene.add(level);      // peças que mudam com o mapa
 function buildWalls() {
+ const info = MAPS[mapIndex], th = info.theme === 'ruins' ? ruinTheme() : theme(info.theme || 'base');
  for (const b of colliders) {
+  if (b.kind === 'reactor' || b.kind === 'prop' || b.kind === 'roof') continue;      // esses têm modelo próprio
   const sx = b.max[0] - b.min[0], sy = b.max[1] - b.min[1], sz = b.max[2] - b.min[2];
   const geo = new THREE.BoxGeometry(sx, sy, sz);
-  if (b.kind === 'wall') {                       // textura proporcional ao tamanho
+  if (b.kind !== 'crate') {                       // textura proporcional ao tamanho
     const uv = geo.attributes.uv, nr = geo.attributes.normal;
     for (let i = 0; i < uv.count; i++) {
-      const w = Math.abs(nr.getX(i)) > .5 ? sz : sx;
+      const top = Math.abs(nr.getY(i)) > .5, w = Math.abs(nr.getX(i)) > .5 ? sz : sx;
       uv.setX(i, uv.getX(i) * w / CELL);
+      if (info.height) uv.setY(i, top ? uv.getY(i) * sz / CELL : uv.getY(i) * sy / WALL_H);
     }
   }
-  if (b.kind === 'reactor') continue;
-  const th = theme(MAPS[mapIndex].theme || 'base');
-  const m = new THREE.Mesh(geo, b.kind === 'wall' ? th.wall : th.crate);
-  m.position.set(b.min[0] + sx / 2, sy / 2, b.min[2] + sz / 2);
+  const m = new THREE.Mesh(geo, b.kind === 'crate' ? th.crate : b.kind === 'floor' ? (b.max[1] > .75 ? th.tile : th.floor) : th.wall);
+  m.position.set(b.min[0] + sx / 2, b.min[1] + sy / 2, b.min[2] + sz / 2);
   level.add(m);
   if (b.kind === 'crate') b.mesh = m;
  }
@@ -1254,16 +1321,233 @@ function updateAmbient(dt) {
     else lightUniforms.uFlashCol.value[i + 4].set(0, 0, 0);
   }
 }
+/* ===================== LABORATÓRIO EM RUÍNAS: cenário ===================== */
+function ruinTheme() {
+  if (themeCache.ruins) return themeCache.ruins;
+  return themeCache.ruins = {
+    floor: surfMat(surface('#4d4a38', (g, h, S) => {                       // terra, brita e mato
+      for (let i = 0; i < 5200; i++) { const r = rand(1, 5), green = Math.random() < .38;
+        both(g, h, green ? `rgba(${rand(50, 80)},${rand(85, 120)},45,.55)` : `rgba(${rand(90, 160)},${rand(85, 140)},${rand(70, 110)},.45)`, Math.random() < .5 ? '#a8a8a8' : '#505050', rand(0, S), rand(0, S), r, green ? r * 2.4 : r); }
+    }, COLS, ROWS, 3), .08, 10),
+    wall: surfMat(surface('#8d8c84', (g, h, S) => {                        // reboco quebrado, tijolo aparente, faixa verde
+      both(g, h, '#4f6f62', '#909090', 0, 330, S, 182); both(g, h, '#2f4038', '#606060', 0, 326, S, 8);
+      for (let i = 0; i < 2; i++) { const x = rand(0, S - 90), y = rand(120, S - 70), w = rand(40, 96), d = rand(26, 60);
+        both(g, h, '#6a4638', '#404040', x, y, w, d);
+        for (let by = 0; by < d; by += 13) for (let bx = (by / 13 % 2) * 14; bx < w - 6; bx += 29) both(g, h, `rgb(${rand(120, 160)},${rand(66, 86)},52)`, '#808080', x + bx, y + by + 2, Math.min(25, w - bx), 9); }
+      for (let i = 0; i < 24; i++) { const x = rand(0, S), y = rand(0, S), l = rand(30, 190), q = g.createLinearGradient(0, y, 0, y + l);
+        q.addColorStop(0, `rgba(30,34,20,${rand(.25, .6)})`); q.addColorStop(1, 'rgba(30,34,20,0)'); g.fillStyle = q; g.fillRect(x, y, rand(3, 16), l); }
+      g.strokeStyle = 'rgba(25,22,20,.7)'; h.strokeStyle = '#202020';
+      for (let i = 0; i < 9; i++) { let x = rand(0, S), y = rand(0, S); for (const c of [g, h]) { c.lineWidth = rand(1, 2.5); c.beginPath(); c.moveTo(x, y); } for (let k = 0; k < 9; k++) { x += rand(-24, 24); y += rand(4, 34); g.lineTo(x, y); h.lineTo(x, y); } g.stroke(); h.stroke(); }
+    }, 1, 1, 4), .12, 14),
+    tile: surfMat(surface('#9a9d97', (g, h, S) => {                        // piso de laboratório, sujo e rachado
+      for (let y = 0; y < S; y += 128) for (let x = 0; x < S; x += 128) both(g, h, `rgba(${rand(0, 60)},${rand(0, 55)},30,${rand(0, .28)})`, '#808080', x, y, 128, 128);
+      for (let k = 0; k <= S; k += 128) { both(g, h, '#47453c', '#303030', k - 3, 0, 6, S); both(g, h, '#47453c', '#303030', 0, k - 3, S, 6); }
+      for (let i = 0; i < 1600; i++) both(g, h, `rgba(70,60,40,${rand(.2, .6)})`, '#999999', rand(0, S), rand(0, S), rand(1, 7), rand(1, 4));
+    }, 1, 1, 3), .22, 22),
+    crate: theme('base').crate
+  };
+}
+const ruinMats = {};
+function ruinMat(color, shine = .15) {
+  return ruinMats[color] ??= litMaterial({ color }, { spec: shine, gloss: 22 });
+}
+const glassMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, .62, .6), transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide });
+let fakeDoor = null;
+function buildRuins(info) {
+  const bins = new Map(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
+  let seed = 5; const R = (a, b) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a);     // mesma ruína sempre
+  function add(mat, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    g.applyMatrix4(M.compose(new THREE.Vector3(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), one));
+    if (!bins.has(mat)) bins.set(mat, []); bins.get(mat).push(g);
+  }
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), C = (a, b, h, n = 10, open = false) => new THREE.CylinderGeometry(a, b, h, n, 1, open);
+  const white = ruinMat(0xb9bcb4, .3), metal = ruinMat(0x6d7376, .6), dark = ruinMat(0x25282a, .3), wood = ruinMat(0x6b4a2c), rust = ruinMat(0x7a4223),
+    paper = ruinMat(0xd6d0bc), green = ruinMat(0x3f6a2a), leaf = ruinMat(0x5d8434), red = ruinMat(0x8e2d22, .3), yellow = ruinMat(0xc99a1c), blue = ruinMat(0x2c4d6e, .3),
+    ooze = ruinMat(0x6f9e22, .8), brick = ruinMat(0x7c4c3a), stone = ruinMat(0x77756c), screen = ruinMat(0x0a1210, 1);
+  const glass = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => add(glassMat, geo, x, y, z, rx, ry, rz);
+  /* ---- objetos de bancada ---- */
+  const items = [
+    (x, y, z) => { add(dark, B(.18, .03, .13), x, y + .015, z); add(dark, B(.035, .22, .035), x - .06, y + .13, z); add(white, C(.025, .03, .17), x, y + .23, z, 0, 0, .55); add(metal, C(.05, .05, .012, 14), x + .02, y + .1, z); },   // microscópio
+    (x, y, z) => { for (let i = 0; i < 3; i++) { const h = R(.09, .17), dx = i * .09 - .09; glass(C(.035, .035, h, 10, true), x + dx, y + h / 2, z); if (R(0, 1) < .6) add([ooze, blue, rust][i], C(.032, .032, h * .35), x + dx, y + h * .18, z); } },
+    (x, y, z) => { glass(C(.018, .075, .13, 12, true), x, y + .065, z); glass(C(.018, .018, .07, 8, true), x, y + .165, z); add(ooze, C(.045, .07, .035, 12), x, y + .02, z); },
+    (x, y, z) => { add(wood, B(.34, .025, .09), x, y + .07, z); add(wood, B(.34, .025, .09), x, y + .012, z); for (let i = 0; i < 6; i++) { glass(C(.014, .014, .17, 6, true), x - .13 + i * .052, y + .1, z); if (i % 2) add(red, C(.012, .012, .05, 6), x - .13 + i * .052, y + .045, z); } },
+    (x, y, z, a) => { add(white, B(.36, .27, .06), x, y + .22, z, R(-.15, .15), a); add(screen, B(.31, .22, .012), x + Math.sin(a) * .035, y + .22, z + Math.cos(a) * .035, 0, a, R(-.04, .04)); add(white, B(.06, .09, .06), x, y + .045, z); add(white, B(.17, .015, .12), x, y + .008, z); add(dark, B(.3, .02, .1), x + Math.sin(a) * .2, y + .012, z + Math.cos(a) * .2, 0, a + .2); },
+    (x, y, z) => { for (let i = 0; i < 5; i++) add(paper, B(.2, .003, .27), x + R(-.08, .08), y + .004 + i * .004, z + R(-.06, .06), 0, R(0, 3)); },
+    (x, y, z) => { add(metal, C(.045, .055, .03, 12), x, y + .015, z); add(metal, C(.012, .012, .13, 8), x, y + .09, z); add(dark, C(.018, .018, .03), x, y + .165, z); },
+    (x, y, z) => { glass(C(.03, .03, .2, 8, true), x, y + .032, z, 0, R(0, 3), 1.57); for (let i = 0; i < 6; i++) glass(B(R(.02, .06), .004, R(.02, .05)), x + R(-.14, .14), y + .005, z + R(-.1, .1), 0, R(0, 3)); }
+  ];
+  const bench = (x, y, z, along) => {
+    const w = along ? 1.45 : .95, d = along ? .95 : 1.45;
+    add(white, B(w, .07, d), x, y + .9, z); add(dark, B(w + .02, .02, d + .02), x, y + .94, z);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(metal, B(.07, .87, .07), x + sx * (w / 2 - .06), y + .43, z + sz * (d / 2 - .06));
+    add(metal, B(w - .2, .04, d - .2), x, y + .28, z);
+    add(white, B(along ? .5 : w - .06, .55, along ? d - .06 : .5), x + (along ? -.42 : 0), y + .6, z + (along ? 0 : -.42));
+    for (let i = 0; i < 3; i++) add(dark, B(along ? .2 : .04, .025, along ? .04 : .2), x + (along ? -.42 : w / 2 - .02), y + .47 + i * .14, z + (along ? d / 2 - .02 : -.42));
+    const n = 3 + Math.floor(R(0, 2.9));
+    for (let i = 0; i < n; i++) items[Math.floor(R(0, items.length - .01))](x + (along ? (i / (n - 1) - .5) * 1.1 : R(-.22, .22)), y + .95, z + (along ? R(-.22, .22) : (i / (n - 1) - .5) * 1.1), R(0, 6.28));
+    for (let i = 0; i < 3; i++) add(paper, B(.2, .004, .27), x + R(-.9, .9), y + .006, z + R(-.9, .9), 0, R(0, 3));
+  };
+  const cabinet = (x, y, z, a) => {
+    const turn = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)];
+    const put = (mat, geo, dx, dy, dz, ry = 0, rz = 0) => { const [px, pz] = turn(dx, dz); add(mat, geo, px, y + dy, pz, 0, a + ry, rz); };
+    put(metal, B(1.3, 2.05, .06), 0, 1.03, -.3);
+    for (const sx of [-.64, .64]) put(metal, B(.05, 2.05, .6), sx, 1.03, 0);
+    for (const h of [.04, .55, 1.06, 1.57, 2.04]) { put(metal, B(1.3, .04, .6), 0, h, 0);
+      if (h < 2) for (let i = 0; i < 5; i++) if (R(0, 1) < .7) { const bh = R(.12, .3), [px, pz] = turn(-.48 + i * .24, R(-.1, .15));
+        if (R(0, 1) < .5) glass(C(.06, .06, bh, 8, true), px, y + h + bh / 2 + .02, pz); else add([rust, blue, white, ooze][i % 4], C(.055, .06, bh * .8, 8), px, y + h + bh * .4 + .02, pz); } }
+    put(white, B(.62, 1.9, .03), -.78, .98, .55, 1.1, .04);               // porta pendurada
+  };
+  const tank = (x, y, z) => {
+    add(dark, C(.55, .62, .3, 18), x, y + .15, z); add(metal, C(.47, .47, .08, 18), x, y + .33, z);
+    glass(C(.43, .43, R(.7, 1.7), 20, true), x, y + .95, z); add(ooze, C(.41, .41, .07, 18), x, y + .4, z);
+    add(metal, C(.47, .47, .14, 18), x, y + 2.16, z, 0, 0, R(-.12, .12)); for (let i = 0; i < 4; i++) { const k = i * 1.57 + .7; add(metal, C(.022, .022, 1.85, 6), x + Math.cos(k) * .47, y + 1.25, z + Math.sin(k) * .47); }
+    for (let i = 0; i < 14; i++) glass(B(R(.04, .18), .006, R(.03, .12)), x + R(-.72, .72), y + .012, z + R(-.72, .72), 0, R(0, 3));
+    add(ooze, C(R(.25, .5), .5, .004, 14), x + R(-.2, .2), y + .007, z + R(.2, .5));
+  };
+  const gas = (x, y, z) => {
+    [[-.33, red], [0, blue], [.33, yellow]].forEach(([dx, m], i) => {
+      if (i === 2 && R(0, 1) < .6) { add(m, C(.15, .15, 1.25, 12), x + .2, y + .16, z + .36, 0, .4, 1.57); return; }
+      add(m, C(.155, .155, 1.3, 14), x + dx, y + .66, z - .15); add(m, new THREE.SphereGeometry(.155, 12, 6, 0, 6.29, 0, 1.6), x + dx, y + 1.31, z - .15); add(metal, C(.045, .045, .12), x + dx, y + 1.5, z - .15);
+    });
+    add(metal, B(1.15, .05, .04), x, y + 1.0, z + .04); add(yellow, B(.4, .3, .02), x, y + 1.75, z - .4); add(dark, B(.1, .16, .01), x, y + 1.75, z - .385);
+  };
+  const machine = (x, y, z, a) => {
+    add(white, B(1.15, 1.35, .95), x, y + .68, z, 0, a); add(dark, B(1.17, .08, .97), x, y + 1.36, z, 0, a);
+    const fx = Math.sin(a), fz = Math.cos(a);
+    add(dark, B(.8, .35, .02), x + fx * .485, y + 1.0, z + fz * .485, 0, a);
+    for (let i = 0; i < 4; i++) add(metal, C(.04, .04, .05, 10), x + fx * .5 + Math.cos(a) * (i * .18 - .27), y + .68, z + fz * .5 - Math.sin(a) * (i * .18 - .27), 1.57, a);
+    for (let i = 0; i < 5; i++) add(dark, B(.7, .025, .02), x + fx * .485, y + .18 + i * .07, z + fz * .485, 0, a);
+    glass(C(.28, .28, .2, 16), x - .15, y + 1.5, z); add(metal, C(.3, .3, .04, 16), x + .35, y + 1.43, z + .1, R(-.5, .5), 0, R(-.5, .5));
+    for (let i = 0; i < 3; i++) add(dark, C(.014, .014, R(.5, 1.1), 5), x + R(-.5, .5), y + .03, z + R(.45, .75), 0, R(0, 3), 1.57);
+  };
+  const rubble = (x, y, z) => {
+    for (let i = 0; i < 24; i++) { const s = R(.08, .42), k = R(0, .65); add(i % 4 ? stone : brick, B(s, s * R(.35, .8), s * R(.6, 1.4)), x + R(-k, k), y + R(.03, .55 - k * .6), z + R(-k, k), R(-.6, .6), R(0, 3), R(-.6, .6)); }
+    for (let i = 0; i < 3; i++) add(rust, C(.012, .012, R(.5, 1.1), 5), x + R(-.3, .3), y + R(.3, .6), z + R(-.3, .3), R(-1.2, 1.2), 0, R(-1.2, 1.2));
+  };
+  const tuft = (x, y, z) => { for (let i = 0; i < 7; i++) add(i % 2 ? green : leaf, new THREE.ConeGeometry(.022, R(.12, .38), 3), x + R(-.14, .14), y + .1, z + R(-.14, .14), R(-.45, .45), R(0, 3), R(-.45, .45)); };
+  const chair = (x, y, z, a) => { const down = R(0, 1) < .6, tip = down ? 1.5 : 0;
+    add(blue, B(.4, .05, .4), x, y + (down ? .22 : .46), z, tip, a); add(blue, B(.38, .42, .04), x, y + (down ? .05 : .72), z - (down ? .25 : .18), tip, a);
+    for (const sx of [-.16, .16]) for (const sz of [-.16, .16]) add(metal, C(.014, .014, .44, 5), x + sx, y + (down ? .22 + sz : .22), z + (down ? .22 : sz), tip, 0); };
+  const barrel = (x, y, z) => { const down = R(0, 1) < .4; add(R(0, 1) < .5 ? rust : yellow, C(.26, .26, .72, 14), x, y + (down ? .27 : .36), z, 0, R(0, 3), down ? 1.57 : 0); if (down) add(ooze, C(.32, .4, .004, 14), x + .5, y + .007, z); };
+
+  /* ---- objetos do mapa e sujeira espalhada ---- */
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const ch = MAP[r][c], { x, z } = cellCenter(c, r), y = levelAt(c, r), out = !roofed(c, r);
+    const open = (a, b) => !'#WD'.includes(MAP[b]?.[a] ?? '#');
+    const face = open(c, r + 1) ? 0 : open(c + 1, r) ? 1.57 : open(c - 1, r) ? -1.57 : 3.14;
+    if (ch === 'T') bench(x, y, z, MAP[r][c - 1] === 'T' || MAP[r][c + 1] === 'T');
+    else if (ch === 'A') cabinet(x, y, z, face);
+    else if (ch === 'K') tank(x, y, z);
+    else if (ch === 'G') gas(x, y, z);
+    else if (ch === 'M') machine(x, y, z, face);
+    else if (ch === 'E') rubble(x, y, z);
+    else if (ch === '.' || ch === 'B') {
+      const inside = y > .2, roll = R(0, 1);
+      if (inside) {
+        for (let i = 0; i < R(0, 5); i++) add(paper, B(.2, .003, .27), x + R(-.7, .7), y + .005 + i * .001, z + R(-.7, .7), 0, R(0, 3));
+        for (let i = 0; i < R(0, 6); i++) glass(B(R(.02, .12), .005, R(.02, .09)), x + R(-.7, .7), y + .008, z + R(-.7, .7), 0, R(0, 3));
+        for (let i = 0; i < R(0, 5); i++) add(i % 2 ? stone : brick, B(R(.04, .16), R(.02, .08), R(.04, .14)), x + R(-.7, .7), y + .03, z + R(-.7, .7), 0, R(0, 3), R(-.4, .4));
+        const nearWall = !open(c, r - 1) || !open(c - 1, r) || !open(c + 1, r);
+        if (roll < .09) chair(x + R(-.35, .35), y, z + R(-.35, .35), R(0, 6.28)); else if (roll > .93 && nearWall) barrel(x + R(-.3, .3), y, z + R(-.3, .3));
+        if (out && R(0, 1) < .16) tuft(x + R(-.6, .6), y, z + R(-.6, .6));
+      } else {
+        for (let i = 0; i < R(1, 5); i++) tuft(x + R(-.7, .7), y, z + R(-.7, .7));
+        if (roll < .3) for (let i = 0; i < 5; i++) add(i % 2 ? stone : brick, B(R(.05, .24), R(.04, .12), R(.05, .2)), x + R(-.7, .7), y + .04, z + R(-.7, .7), 0, R(0, 3), R(-.5, .5));
+        if (roll > .95) barrel(x, y, z);
+      }
+    } else if (ch === '#' && r > 0 && r < ROWS - 1 && c > 0 && c < COLS - 1) {       // topo quebrado das paredes
+      const box = wallSpan(c, r);
+      for (let i = 0; i < 7; i++) add(i % 3 ? stone : brick, B(R(.14, .5), R(.08, .34), R(.14, .4)), x + R(-.55, .55), box.top + R(0, .1), z + R(-.55, .55), R(-.2, .2), R(0, 3), R(-.2, .2));
+      if (R(0, 1) < .35) for (let i = 0; i < 2; i++) add(rust, C(.012, .012, R(.4, .9), 5), x + R(-.5, .5), box.top + .35, z + R(-.5, .5), R(-.6, .6), 0, R(-.6, .6));
+      if (open(c, r + 1) && R(0, 1) < .3) for (let i = 0; i < 26; i++) add(i % 2 ? green : leaf, B(R(.06, .16), R(.05, .12), .015), x + R(-.5, .5), box.top - Math.abs(R(-.2, 1.7)), z + .765, 0, R(-.3, .3), R(0, 3));
+    }
+    if (ch === 'W') {                                                  // janela: caixilho torto e vidro quebrado
+      const box = wallSpan(c, r), across = !'#WD'.includes(MAP[r - 1]?.[c] ?? '#') || !'#WD'.includes(MAP[r + 1]?.[c] ?? '#');
+      const w = (dx, dy, dz, sx, sy, sz, mat, rz = 0) => add(mat, B(across ? sx : sz, sy, across ? sz : sx), x + (across ? dx : dz), box.base + dy, z + (across ? dz : dx), 0, 0, across ? rz : 0);
+      for (const side of [-.76, .76]) { for (const h of [1.02, 2.14]) w(0, h, side, 1.5, .05, .05, wood); for (const dx of [-.72, 0, .72]) w(dx, 1.58, side, .045, 1.1, .045, wood, dx ? 0 : R(-.18, .18)); }
+      for (let i = 0; i < 7; i++) glass(new THREE.ConeGeometry(R(.05, .11), R(.1, .22), 3), x + (across ? R(-.65, .65) : 0), box.base + (i % 2 ? 1.12 : 2.04), z + (across ? 0 : R(-.65, .65)), 0, across ? 0 : 1.57, i % 2 ? 0 : 3.14);
+    }
+    if (roofed(c, r)) {                                                 // restos do teto
+      const top = levelAt(c, r) + WALL_H;
+      add(stone, B(CELL, .16, CELL), x, top + .08, z); add(dark, B(CELL, .1, .14), x, top - .05, z);
+      if (R(0, 1) < .22) add(metal, B(.1, .1, .9), x + R(-.4, .4), top - .35, z, R(.5, .9), R(0, 3));
+      for (let i = 0; i < 2; i++) if (R(0, 1) < .3) add(dark, C(.012, .012, R(.4, 1.1), 5), x + R(-.6, .6), top - .4, z + R(-.6, .6), R(-.3, .3), 0, R(-.3, .3));
+    }
+  }
+  /* ---- placas e porta de saída falsa ---- */
+  const plate = (text, color, x, y, z, ry = 0, w = 1.5) => {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+    const g = cv.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, 512, 128); g.fillStyle = '#f4f1e6'; g.font = 'bold 66px Bahnschrift, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 68);
+    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(30,24,16,${R(0, .35)})`; g.fillRect(R(0, 512), R(0, 128), R(2, 22), R(1, 7)); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(.55, .55, .55) })); m.position.set(x, y, z); m.rotation.y = ry; level.add(m); return m;
+  };
+  for (const [text, c, r, color] of info.plates || []) { const p = cellCenter(c, r); plate(text, color || '#2e4a40', p.x, levelAt(c, r + 1) + 2.45, p.z + CELL / 2 + .03); }
+  fakeDoor = null;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (MAP[r][c] !== 'D') continue;
+    const p = cellCenter(c, r), base = levelAt(c, r + 1), face = p.z + CELL / 2;
+    for (const dx of [-.68, .68]) add(metal, B(.14, 2.35, .14), p.x + dx, base + 1.17, face + .04); add(metal, B(1.5, .14, .14), p.x, base + 2.32, face + .04);
+    for (let by = 0; by < 12; by++) for (let bx = 0; bx < 4; bx++) add(brick, B(.28, .15, .03), p.x - .47 + bx * .31 + (by % 2) * .06, base + .12 + by * .18, face + .012);  // atrás: parede
+    const hinge = new THREE.Group(); hinge.position.set(p.x - .6, base, face + .09); level.add(hinge);
+    const panel = new THREE.Mesh(B(1.2, 2.22, .07), ruinMat(0x4c6a57, .4)); panel.position.set(.6, 1.12, 0); hinge.add(panel);
+    const bar = new THREE.Mesh(B(.85, .07, .07), ruinMat(0xb7332a, .6)); bar.position.set(.6, 1.05, .08); hinge.add(bar);
+    const sign = plate('SAÍDA  ➜', '#12933d', p.x, base + 2.68, face + .06, 0, 1.25); sign.material.color.setRGB(2.4, 2.6, 2.2);
+    fakeDoor = { x: p.x, z: face, base, hinge, sign, open: 0, used: false };
+  }
+  /* junta tudo por material: poucas chamadas de desenho */
+  for (const [mat, list] of bins) {
+    const total = list.reduce((n, g) => n + g.attributes.position.count, 0), pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+    let at = 0; for (const g of list) { pos.set(g.attributes.position.array, at); nor.set(g.attributes.normal.array, at); at += g.attributes.position.array.length; g.dispose(); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    level.add(new THREE.Mesh(geo, mat));
+  }
+}
+/* céu nublado de fim de tarde para os mapas abertos */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(70, 32, 18), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    varying vec3 vDir;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    void main() {
+      vec3 d = normalize(vDir);
+      vec2 p = d.xz / max(d.y + 0.18, 0.1) * 1.7;
+      float c = n(p) * 0.55 + n(p * 2.3) * 0.28 + n(p * 5.1) * 0.17;
+      vec3 col = mix(vec3(0.34, 0.30, 0.28), vec3(0.10, 0.15, 0.23), smoothstep(0.0, 0.5, d.y));
+      col = mix(col, vec3(0.42, 0.43, 0.47), smoothstep(0.48, 0.82, c) * smoothstep(0.0, 0.2, d.y));
+      col += vec3(0.9, 0.55, 0.25) * pow(max(dot(d, normalize(vec3(-0.75, 0.28, -0.6))), 0.0), 24.0) * (1.15 - c);
+      gl_FragColor = vec4(col, 1.0);
+    }` }));
+sky.visible = false;
+function updateDoor(dt) {                            // a porta de saída que não leva a lugar nenhum
+  const d = fakeDoor;
+  if (!d) return;
+  if (!d.used && player.alive && Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 1.35 && Math.abs(player.y - d.base) < .5) {
+    d.used = true; message('SAÍDA FALSA! É parede. O alarme disparou');
+    noise(.35, 600, .6); for (let i = 0; i < 6; i++) setTimeout(() => noise(.22, i % 2 ? 900 : 1300, .35, 0, 'bandpass', .5), i * 260);
+    d.sign.material.color.setRGB(3, .35, .2);
+    makeNoise(player.pos, 60);
+    netSend({ t: 'door' });
+  }
+  if (d.used) { d.open = Math.min(1, d.open + dt * 1.6); d.hinge.rotation.y = -1.75 * d.open * d.open * (3 - 2 * d.open); }
+}
+
 function buildLevel() {
   level.traverse(o => { if (o.isSprite) o.material.dispose(); else o.geometry?.dispose(); });   // libera o mapa anterior
   level.clear(); halos.length = 0;
-  const info = MAPS[mapIndex], th = theme(info.theme || 'base');
-  floor.material = th.floor; ceiling.material = th.ceil;
+  const info = MAPS[mapIndex], th = info.theme === 'ruins' ? ruinTheme() : theme(info.theme || 'base');
+  floor.material = th.floor; if (th.ceil) ceiling.material = th.ceil;
+  ceiling.visible = !info.outdoor; sky.visible = !!info.outdoor; sky.position.set(midX, 0, midZ); if (!sky.parent) scene.add(sky);
+  scene.fog.color.set(info.outdoor ? 0x4a4642 : 0x030405); scene.fog.near = info.outdoor ? 16 : 10; scene.fog.far = info.outdoor ? 75 : 42;
   lightUniforms.uTint.value.fromArray(info.tint || [1, .92, .79]);
   lampMat.color.setRGB(...(info.lampColor || [3.6, 3.1, 2.3]));
   buildWalls();
   buildAmbient(info);
   if (info.range) buildRange();
+  if (info.outdoor) buildRuins(info);
   for (const l of LAMPS) {
     const tube = new THREE.Mesh(new THREE.BoxGeometry(.9, .04, .2), lampMat);
     tube.position.set(l.x, WALL_H - .06, l.z);
@@ -1718,7 +2002,7 @@ function updateTorches() {
 /* ---------- Escuridão: o quanto cada jogador está visível ---------- */
 function glowAt(x, z) {                          // luz fixa + reatores, lâmpadas falhando e faíscas
   let lum = lightAt(x, z);
-  const at = new THREE.Vector3(x, 1.1, z);
+  const at = new THREE.Vector3(x, floorAt(x, z) + 1.1, z);
   for (const l of [...amb.lights, ...amb.bursts.map(b => b.light)]) {
     const k = (l.now || 0) * .45 / (1 + at.distanceToSquared(l.pos) * .9);
     if (k > .03 && visible(at, l.pos)) lum += k;
@@ -1889,7 +2173,7 @@ function noise(dur, freq, vol, pan = 0, type = 'lowpass', wet = 0) {
 function spatial(pos) {
   const dx = pos.x - player.pos.x, dz = pos.z - player.pos.z, d = Math.hypot(dx, dz);
   const pan = d > .1 ? (dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d : 0;
-  const clear = visible(eyePos(), new THREE.Vector3(pos.x, 1.4, pos.z));
+  const clear = visible(eyePos(), new THREE.Vector3(pos.x, floorAt(pos.x, pos.z) + 1.4, pos.z));
   return { pan: pan * .85, vol: 1 / (1 + d * .16), clear };
 }
 function shotSound(pos, kind) {
@@ -2020,7 +2304,7 @@ const player = {};
 function resetPlayer() {
   Object.assign(player, {
     pos: new THREE.Vector3(playerStart.x, 0, playerStart.z), vel: new THREE.Vector3(),
-    yaw: 0, pitch: 0, aimX: 0, aimY: 0, crouching: false, prone: false, y: 0, vy: 0, sprintLock: 0, eye: 1.52, lean: 0, laser: true, torch: false, shotAt: -9, shake: 0, dead: 0, runPose: 0, sprinting: false,
+    yaw: 0, pitch: 0, aimX: 0, aimY: 0, crouching: false, prone: false, y: 0, vy: 0, air: false, sprintLock: 0, eye: 1.52, lean: 0, laser: true, torch: false, shotAt: -9, shake: 0, dead: 0, runPose: 0, sprinting: false,
     body: newBody(), blood: 100, armor: CFG.armor, pain: 0, painkiller: 0, stamina: 100, exhausted: false,
     swap: 0, swing: 0, pump: 0, nades: NADE.count, nadeWait: 0, dazed: 0, cooldown: 0, climb: 0, sinceShot: 9, swayX: 0, swayY: 0, swayVX: 0, swayVY: 0, land: 0, landV: 0, breathWait: 0, heartWait: 0, ads: 0, recoil: 0, kick: 0,
     trigger: false, aiming: false, action: null, bob: 0, stepDist: 0,
@@ -2067,18 +2351,18 @@ function legState() {
 const stance = e => e.prone ? 'prone' : e.crouching ? 'crouch' : 'stand';
 function jump() {
   const p = player;
-  if (!p.alive || p.y > 0 || p.vy > 0) return;
+  if (!p.alive || p.air) return;
   if (p.prone) { p.prone = false; p.crouching = true; return; }       // deitado: primeiro fica agachado
   if (p.crouching) { p.crouching = false; return; }
   if (legState() === 2 && hurting()) return message('Perna ferida demais para pular');
   if (p.stamina < TIRED.jump) return message('Sem fôlego para pular');
   if (p.action && p.action.name !== 'reload') cancelAction('Tratamento interrompido');
-  p.vy = MOVE.jump; p.stamina = Math.max(0, p.stamina - TIRED.jump); noise(.08, 600, .1);
+  p.vy = MOVE.jump; p.air = true; p.stamina = Math.max(0, p.stamina - TIRED.jump); noise(.08, 600, .1);
 }
 function toggleCrouch() { const p = player; if (p.prone) { p.prone = false; p.crouching = true; } else p.crouching = !p.crouching; }
 function toggleProne() {
   const p = player;
-  if (p.y > 0) return;
+  if (p.air) return;
   p.prone = !p.prone; p.crouching = false; noise(.12, 350, .12);
   if (p.prone) makeNoise(p.pos, 3);
 }
@@ -2171,7 +2455,7 @@ function playerShoot() {
   const speed = Math.hypot(player.vel.x, player.vel.z);
   let spread = (lerp(player.laser ? AIM.hipLaser : AIM.hip, AIM.ads, player.ads) + speed * lerp(AIM.move, AIM.moveAds, player.ads)) * w.spread + armPenalty() * .025 + player.kick * AIM.bloom;
   if (player.prone) spread *= AIM.prone; else if (player.crouching) spread *= AIM.crouch;
-  if (player.y > 0) spread += AIM.air;                    // no ar a mira abre
+  if (player.air) spread += AIM.air;                    // no ar a mira abre
   const q = aimQuat(), origin = eyePos();
   const from = new THREE.Vector3(lerp(.1, 0, player.ads), -.12, -.7).applyQuaternion(q).add(origin);
   let landed = false;
@@ -2271,7 +2555,10 @@ function updatePlayer(dt) {
   const side = clamp((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + pad.x, -1, 1);
   const moving = fwd || side, legs = legState();
   if (p.stamina <= 1) p.exhausted = true; else if (p.stamina > TIRED.again) p.exhausted = false;
-  const air = p.y > 0 || p.vy > 0;
+  const ground = floorAt(p.pos.x, p.pos.z);
+  if (!p.air && (p.vy > 0 || p.y - ground > CLIMB)) p.air = true;        // pulou ou saiu de uma borda
+  if (!p.air) { p.y = ground; p.vy = 0; }
+  const air = p.air || p.vy > 0;
   const canSprint = !p.exhausted && !(legs === 2 && hurting());
   const sprint = (keys.ShiftLeft || pad.sprint) && fwd > .5 && canSprint && !p.aiming;
   if (sprint) { p.crouching = p.prone = false; if (p.action && p.action.name !== 'reload') cancelAction('Tratamento interrompido'); }
@@ -2293,16 +2580,16 @@ function updatePlayer(dt) {
   p.vel.x = damp(p.vel.x, tx, rate, dt); p.vel.z = damp(p.vel.z, tz, rate, dt);
   if (air) {                                          // pulo e queda
     p.vy -= 11 * dt; p.y += p.vy * dt;
-    if (p.y > WALL_H - p.eye - .12) { p.y = WALL_H - p.eye - .12; p.vy = Math.min(p.vy, 0); }
-    if (p.y <= 0) { p.landV += Math.min(WEIGHT.landMax, -p.vy * WEIGHT.land) * .16; p.y = 0; p.vy = 0; p.shake = Math.min(1.4, p.shake + .5); noise(.14, 320, .3); makeNoise(p.pos, 7); }
+    if (!MAPS[mapIndex].outdoor && p.y > WALL_H - p.eye - .12) { p.y = WALL_H - p.eye - .12; p.vy = Math.min(p.vy, 0); }
+    if (p.y <= ground && p.vy <= 0) { p.air = false; p.landV += Math.min(WEIGHT.landMax, -p.vy * WEIGHT.land) * .16; p.y = ground; p.vy = 0; p.shake = Math.min(1.4, p.shake + .5); noise(.14, 320, .3); makeNoise(p.pos, 7); }
   }
   const ox = p.pos.x, oz = p.pos.z;
   p.pos.x += p.vel.x * dt; p.pos.z += p.vel.z * dt;
-  collide(p.pos, .32);
+  collide(p.pos, .32, p.y);
   for (const b of bots) if (b.alive) pushApart(p.pos, b.pos, .6);
   if (ally?.alive) pushApart(p.pos, ally.pos, .6);
   p.shield = Math.max(0, (p.shield || 0) - dt);
-  collide(p.pos, .32);
+  collide(p.pos, .32, p.y);
 
   const moved = Math.hypot(p.pos.x - ox, p.pos.z - oz);
   p.bob += moved * 2.7; p.stepDist += moved;
@@ -2318,7 +2605,7 @@ function updatePlayer(dt) {
   let lean = sprint || p.prone ? 0 : clamp((keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0) + pad.lean, -1, 1) * .42;
   if (lean) {                                      // não inclinar para dentro da parede
     const d = new THREE.Vector3(Math.cos(p.yaw) * Math.sign(lean), 0, -Math.sin(p.yaw) * Math.sign(lean));
-    const room = rayWorld(new THREE.Vector3(p.pos.x, p.eye, p.pos.z), d, 1).t - .15;
+    const room = rayWorld(new THREE.Vector3(p.pos.x, p.eye + p.y, p.pos.z), d, 1).t - .15;
     lean = Math.sign(lean) * clamp(room, 0, Math.abs(lean));
     p.lean = Math.sign(p.lean) * Math.min(Math.abs(p.lean), Math.max(0, room));
   }
@@ -2376,6 +2663,7 @@ function findPath(from, to) {
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
       const c = n.c + dc, r = n.r + dr;
       if ((!dc && !dr) || solid(c, r) || (dc && dr && (solid(n.c + dc, n.r) || solid(n.c, n.r + dr)))) continue;
+      if (dc && dr ? MAPS[mapIndex].height && (levelAt(c, r) !== levelAt(n.c, n.r) || levelAt(n.c + dc, n.r) !== levelAt(n.c, n.r) || levelAt(n.c, n.r + dr) !== levelAt(n.c, n.r) || STAIRS[MAP[r][c]] || STAIRS[MAP[n.r][n.c]]) : !stepOk(n.c, n.r, c, r)) continue;
       const k = id(c, r), cost = g.get(nid) + (dc && dr ? 1.414 : 1);
       if (cost < (g.get(k) ?? Infinity)) {
         g.set(k, cost); came.set(k, nid);
@@ -2389,9 +2677,12 @@ function walkable(a, b, radius = .3) {
   const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
   if (d < 1e-3) return true;
   const px = -dz / d * radius, pz = dx / d * radius;
+  let last = floorAt(a.x, a.z);
   for (let s = 0; s <= d; s += .2) {
-    const x = a.x + dx * s / d, z = a.z + dz * s / d;
-    for (const k of [-1, 1]) { const c = toCell(x + px * k, z + pz * k); if (solid(c.c, c.r)) return false; }
+    const x = a.x + dx * s / d, z = a.z + dz * s / d, h = floorAt(x, z);
+    if (Math.abs(h - last) > .31) return false;
+    last = h;
+    for (const k of [-1, 1]) { const c = toCell(x + px * k, z + pz * k); if (solid(c.c, c.r) || Math.abs(floorAt(x + px * k, z + pz * k) - h) > CLIMB) return false; }
   }
   return true;
 }
@@ -2735,13 +3026,13 @@ function animateBot(b, dt) {
   b.flinch = damp(b.flinch, 0, 7, dt); b.kick = damp(b.kick, 0, 14, dt);
   b.idle += dt;
   const gunY = lerp(1.37, .98, b.pose);
-  const pitch = b.sees && b.aim ? Math.atan2(b.aim.y - gunY, Math.hypot(b.aim.x - b.pos.x, b.aim.z - b.pos.z)) : 0;
+  const pitch = b.sees && b.aim ? Math.atan2(b.aim.y - gunY - (b.y || 0), Math.hypot(b.aim.x - b.pos.x, b.aim.z - b.pos.z)) : 0;
   b.aimPitch = damp(b.aimPitch, clamp(pitch, -.6, .6), 10, dt);
 
   // pernas: em pé, ajoelhado (parado) ou agachado andando
   const mv = b.move, wS = 1 - b.pose, wK = b.pose * (1 - mv), wQ = b.pose * mv;
   const sin = Math.sin(b.anim), cos = Math.cos(b.anim), breath = Math.sin(b.idle * 1.8);
-  m.root.position.set(b.pos.x, 0, b.pos.z); m.root.rotation.y = b.yaw;
+  m.root.position.set(b.pos.x, b.y || 0, b.pos.z); m.root.rotation.y = b.yaw;
   m.hips.position.y = SOLDIER.lift + .93 * wS + .52 * wK + .65 * wQ + Math.abs(cos) * .028 * mv + breath * .004 * (1 - mv);
   for (const [S, phase, side, kneel] of [['L', 1, -1, [1.5, -1.55, .05]], ['R', -1, 1, [.12, -1.72, 1]]]) {
     const swing = sin * phase * .5 * mv, knee = .05 + Math.max(0, cos * phase) * .9 * mv;
@@ -2812,7 +3103,7 @@ function animateDeath(b, dt) {
 
 function makeBot(p) {
   return {
-      pos: new THREE.Vector3(p.x, 0, p.z), team: 'red', lean: 0, y: 0, prone: false, vel: { x: 0, z: 0 }, yaw: rand(-3.14, 3.14), crouching: false,
+      pos: new THREE.Vector3(p.x, 0, p.z), y: floorAt(p.x, p.z), team: 'red', lean: 0, prone: false, vel: { x: 0, z: 0 }, yaw: rand(-3.14, 3.14), crouching: false,
       body: newBody(), blood: 100, armor: 35, alive: true, state: 'patrol',
       path: [], think: rand(0, .1), aware: 0, sees: false, aim: null, lastSeen: null, lostFor: 9,
       mag: 24, reload: 0, burst: 0, shotCd: 0, react: 0, wait: rand(0, 2), moveT: 0, anim: 0, fall: 0,
@@ -2823,10 +3114,10 @@ function makeBot(p) {
 function spawnBots(n) {
   for (const b of bots) scene.remove(b.model.root, b.model.gun), b.model.skeleton.dispose();
   bots.length = 0;
-  const eye = new THREE.Vector3(playerStart.x, 1.6, playerStart.z);
+  const eye = new THREE.Vector3(playerStart.x, floorAt(playerStart.x, playerStart.z) + 1.6, playerStart.z);
   const good = c => {
     const p = cellCenter(c.c, c.r);
-    return Math.hypot(p.x - eye.x, p.z - eye.z) > 11 && !visible(eye, new THREE.Vector3(p.x, 1.6, p.z));
+    return Math.hypot(p.x - eye.x, p.z - eye.z) > 11 && !visible(eye, new THREE.Vector3(p.x, floorAt(p.x, p.z) + 1.6, p.z));
   };
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
   const pool = [...shuffle(botSpawns.filter(good)), ...shuffle(freeCells.filter(good))];
@@ -2899,7 +3190,7 @@ function updateNades(dt) {
       v.y -= 9.8 * h;
       for (const axis of ['x', 'y', 'z']) {                      // quica em paredes, caixotes e chão
         const old = p[axis]; p[axis] += v[axis] * h;
-        if (inside(p.x, p.y, p.z) || p.y < .09 || p.y > WALL_H - .1) {
+        if (inside(p.x, p.y, p.z) || p.y < .09 || p.y > (MAPS[mapIndex].outdoor ? 30 : WALL_H - .1)) {
           if (Math.abs(v[axis]) > 1.5) { const s = spatial(p); noise(.05, 3200, clamp(Math.abs(v[axis]) * .035, .03, .25) * s.vol, s.pan, 'bandpass'); }
           p[axis] = old; v[axis] *= -.38; v.multiplyScalar(.82);
         }
@@ -2928,7 +3219,7 @@ function explode(pos, mine) {
   for (let i = 0; i < 9; i++) puff(center.clone().add(new THREE.Vector3(rand(-.5, .5), rand(0, .7), rand(-.5, .5))), new THREE.Color(.09, .085, .08), rand(.5, 1.1), rand(.7, 1.6), rand(1.2, 2.8), .75, false);
   burst(center, 0xffa020, 40); burst(center, 0x555048, 25);
   addFlash(center, 16); addFlash(center.clone().add(new THREE.Vector3(0, .6, 0)), 12);
-  bulletHole(new THREE.Vector3(pos.x, 0, pos.z), new THREE.Vector3(0, 1, 0)); holes[holes.length - 1]?.scale.setScalar(14);
+  bulletHole(new THREE.Vector3(pos.x, floorAt(pos.x, pos.z), pos.z), new THREE.Vector3(0, 1, 0)); holes[holes.length - 1]?.scale.setScalar(14);
   const s = spatial(center), muffled = s.clear ? 1 : .55;
   noise(.9, 190, 1.6 * s.vol * muffled, s.pan, 'lowpass', .8); noise(.25, 1500, .9 * s.vol * muffled, s.pan, 'lowpass', .5); noise(.07, 5000, .6 * s.vol * muffled, s.pan, 'highpass');
   const d = center.distanceTo(eyePos()), close = clamp(1 - d / BOOM.hear, 0, 1) * (s.clear ? 1 : .5);
@@ -3013,7 +3304,7 @@ const MODES = {
   ffa:     { name: 'Todos contra todos', desc: 'Os inimigos também lutam entre si. Primeiro a 10 abates.' },
   tdm:     { name: 'Mata-mata em equipe', desc: 'Você e 3 aliados contra a equipe inimiga. Primeiro time a 20.' },
   gun:     { name: 'Corrida armada', desc: 'Cada abate troca sua arma. Termine com a faca.' },
-  zombie:  { name: 'Zumbi', desc: 'Sobreviva às ondas. Eles não atiram: correm até você.' },
+  zombie:  { off: true, name: 'Zumbi', desc: 'Sobreviva às ondas. Eles não atiram: correm até você.' },
   bomb:    { name: 'Plantar a bomba', desc: 'Vá até o local marcado, agache para plantar e proteja até explodir.' },
   extract: { name: 'Extração', desc: 'Pegue as maletas e fuja pela saída verde. Morrer perde tudo.' }
 };
@@ -3022,14 +3313,14 @@ const RESPAWNS = ['dm', 'ffa', 'tdm', 'gun'];
 let game = { mode: 'clear' };
 const modeStuff = new THREE.Group(); scene.add(modeStuff);      // marcações do modo atual
 function farCells(from, min) {
-  const eye = new THREE.Vector3(from.x, 1.6, from.z);
+  const eye = new THREE.Vector3(from.x, floorAt(from.x, from.z) + 1.6, from.z);
   const all = freeCells.map(c => cellCenter(c.c, c.r));
-  const good = all.filter(p => Math.hypot(p.x - from.x, p.z - from.z) > min && !visible(eye, new THREE.Vector3(p.x, 1.6, p.z)));
+  const good = all.filter(p => Math.hypot(p.x - from.x, p.z - from.z) > min && !visible(eye, new THREE.Vector3(p.x, floorAt(p.x, p.z) + 1.6, p.z)));
   return good.length ? good : all;
 }
 const anyOf = list => list[Math.floor(Math.random() * list.length)];
 function marker(pos, color, label) {
-  const group = new THREE.Group(); group.position.set(pos.x, 0, pos.z);
+  const group = new THREE.Group(); group.position.set(pos.x, floorAt(pos.x, pos.z), pos.z);
   const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.6), transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false });
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.35, 32), mat); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; group.add(ring);
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
@@ -3128,7 +3419,7 @@ function modeDeath(cause) {
 function revive() {
   const { shots, hits } = player, nades = player.nades, p = anyOf(farCells((bots.find(b => b.alive && b.team !== 'blue') || { pos: playerStart }).pos, 12));
   removeDropped(); resetPlayer(); Object.assign(player, { shots, hits, nades, shield: 2 });
-  player.pos.set(p.x, 0, p.z);
+  player.pos.set(p.x, 0, p.z); player.y = floorAt(p.x, p.z);
   if (game.mode === 'gun') giveWeapon(LADDER[game.level]);
   resetHud(); message('De volta ao combate');
 }
@@ -3162,7 +3453,7 @@ function modeUpdate(dt) {
       game.progress = clamp(game.progress + (holding ? dt / 4 : -dt), 0, 1);
       if (game.progress >= 1) {
         game.planted = 40; game.hunt = 0; message('Bomba plantada! Proteja o local'); click(1800, .5);
-        const bomb = new THREE.Mesh(new RoundedBoxGeometry(.4, .16, .28, 2, .03), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .04, .02) })); bomb.position.set(game.site.x, .09, game.site.z); modeStuff.add(bomb);
+        const bomb = new THREE.Mesh(new RoundedBoxGeometry(.4, .16, .28, 2, .03), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .04, .02) })); bomb.position.set(game.site.x, floorAt(game.site.x, game.site.z) + .09, game.site.z); modeStuff.add(bomb);
       }
     } else {
       game.planted -= dt;
@@ -3295,7 +3586,7 @@ function makeNoise(pos, radius) {
   for (const b of bots) {
     if (!b.alive || b.sees) continue;
     const d = Math.hypot(b.pos.x - pos.x, b.pos.z - pos.z);
-    const muffled = !visible(new THREE.Vector3(b.pos.x, 1.5, b.pos.z), new THREE.Vector3(pos.x, 1.5, pos.z));
+    const muffled = !visible(new THREE.Vector3(b.pos.x, (b.y || 0) + 1.5, b.pos.z), new THREE.Vector3(pos.x, floorAt(pos.x, pos.z) + 1.5, pos.z));
     if (d < radius * (muffled ? .7 : 1)) investigate(b, pos);
   }
 }
@@ -3346,7 +3637,7 @@ function fallBot(b, from) {
   let best = null;
   for (const [x, z] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
     const dir = new THREE.Vector3(x * cos + z * sin, 0, -x * sin + z * cos);
-    const room = rayWorld(new THREE.Vector3(b.pos.x, .35, b.pos.z), dir, 2).t;
+    const room = rayWorld(new THREE.Vector3(b.pos.x, (b.y || 0) + .35, b.pos.z), dir, 2).t;
     const away = dir.x * (b.pos.x - from.x) + dir.z * (b.pos.z - from.z) > 0;
     const score = Math.min(room, 1.75) * 2 + (away ? .6 : 0) + (z ? .25 : 0) + Math.random() * .35;
     if (!best || score > best.score) best = { x, z, dir, score };
@@ -3354,14 +3645,14 @@ function fallBot(b, from) {
   b.fallX = best.x; b.fallZ = best.z;
   scene.attach(m.gun);                                        // solta a arma
   const to = m.gun.position.clone().addScaledVector(best.dir, rand(.1, .45));
-  to.x += rand(-.25, .25); to.z += rand(-.25, .25); collide(to, .2); to.y = .035;
+  to.x += rand(-.25, .25); to.z += rand(-.25, .25); collide(to, .2, b.y || 0); to.y = floorAt(to.x, to.z) + .035;
   b.drop = { sprawl: randomSprawl(), from: m.gun.position.clone(), to, fromQ: m.gun.quaternion.clone(),
     toQ: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rand(-3.14, 3.14), Math.PI / 2, 'YXZ')) };
 }
 
 /* Verifica se o bot enxerga alguma parte do jogador */
 function botLook(b, t0) {
-  const eye = new THREE.Vector3(b.pos.x, b.crouching ? 1.12 : 1.65, b.pos.z);
+  const eye = new THREE.Vector3(b.pos.x, (b.y || 0) + (b.crouching ? 1.12 : 1.65), b.pos.z);
   const dx = t0.pos.x - b.pos.x, dz = t0.pos.z - b.pos.z, d = Math.hypot(dx, dz);
   const off = Math.abs(angleDiff(Math.atan2(-dx, -dz), b.yaw));
   if (d > 38 || (off > (b.state === 'combat' ? 2.0 : 1.05) && d > 1.8)) return null;
@@ -3391,7 +3682,7 @@ function botShoot(b) {
   const foe = b.target || player;
   b.mag--; b.burst--; b.shotCd = rand(.1, .15);
   const origin = b.model.muzzle.getWorldPosition(new THREE.Vector3());
-  const eye = new THREE.Vector3(b.pos.x, b.crouching ? 1.12 : 1.65, b.pos.z);
+  const eye = new THREE.Vector3(b.pos.x, (b.y || 0) + (b.crouching ? 1.12 : 1.65), b.pos.z);
   const target = b.aim.clone();
   const d = origin.distanceTo(target);
   const pSpeed = Math.hypot(foe.vel.x, foe.vel.z);
@@ -3440,6 +3731,8 @@ const randomNear = (pos, radius) => {
 };
 
 function updateBot(b, dt) {
+  if (MAPS[mapIndex].height && b.alive && !net?.guest) b.y = damp(b.y || 0, floorAt(b.pos.x, b.pos.z), 18, dt);
+  else if (net?.guest) b.y = floorAt(b.pos.x, b.pos.z);
   if (b.dummy) return updateTarget(b, dt);
   if (!b.alive) { if (b.drop && b.fall < 1) animateDeath(b, dt); return; }
   if (net?.guest) return puppet(b, dt);
@@ -3500,7 +3793,7 @@ function updateBot(b, dt) {
         if (b.burst <= 0) b.shotCd = rand(...diff.pause);
       }
       // se o agachamento esconder o alvo atrás de um caixote, levanta
-      if (b.crouching && b.reload <= 0 && !visible(new THREE.Vector3(b.pos.x, 1.12, b.pos.z), b.aim)) b.crouching = false;
+      if (b.crouching && b.reload <= 0 && !visible(new THREE.Vector3(b.pos.x, (b.y || 0) + 1.12, b.pos.z), b.aim)) b.crouching = false;
     } else if (b.lostFor > .9) {
       b.state = 'hunt'; b.wait = rand(.3, 1.8); b.crouching = false;
       b.path = findPath(b.pos, b.lastSeen);
@@ -3724,6 +4017,7 @@ function clearMission() {
   removeDropped();
   nades.forEach(n => scene.remove(n.mesh)); nades.length = 0;
   restoreCrates();
+  if (fakeDoor) { fakeDoor.used = false; fakeDoor.open = 0; fakeDoor.hinge.rotation.y = 0; fakeDoor.sign.material.color.setRGB(2.4, 2.6, 2.2); }
   modeStuff.clear(); game = { mode: 'clear' };
   laserDot.visible = laserBeam.visible = muzzle.visible = false;
   removeAvatar();
@@ -3745,8 +4039,9 @@ function startGame(locking = true, match = null) {
   if (match) {
     const [mine, theirs] = net.guest ? [match.guest, match.host] : [match.host, match.guest];
     player.pos.set(mine[0], 0, mine[1]);
-    ally = makeAvatar(theirs);
+    ally = makeAvatar(theirs); ally.y = floorAt(theirs[0], theirs[1]);
   }
+  player.y = floorAt(player.pos.x, player.pos.z);
   // começa olhando para o lado mais aberto
   let far = 0;
   for (let i = 0; i < (inRange() ? 0 : 4); i++) {
@@ -3790,7 +4085,7 @@ function showEnd({ win, cause }) {
 }
 
 /* ===================== MULTIPLAYER (conexão direta via WebRTC) ===================== */
-const NET_VERSION = 8, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
+const NET_VERSION = 9, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
 const PAUSE_SOLO = 'A missão está parada.';
 /* tudo o que vem do outro jogador é conferido antes de usar */
 const num = (v, min = -1000, max = 1000) => Number.isFinite(v) ? clamp(v, min, max) : 0;
@@ -3870,9 +4165,9 @@ function joinRoom(raw) {
 
 /* ---------- início de partida ---------- */
 function farSpot(from) {
-  const eye = new THREE.Vector3(from.x, 1.6, from.z);
+  const eye = new THREE.Vector3(from.x, floorAt(from.x, from.z) + 1.6, from.z);
   const cells = freeCells.map(c => cellCenter(c.c, c.r)).filter(p =>
-    Math.hypot(p.x - from.x, p.z - from.z) > 12 && !visible(eye, new THREE.Vector3(p.x, 1.6, p.z)));
+    Math.hypot(p.x - from.x, p.z - from.z) > 12 && !visible(eye, new THREE.Vector3(p.x, floorAt(p.x, p.z) + 1.6, p.z)));
   return cells[Math.floor(Math.random() * cells.length)] || playerStart;
 }
 function hostStart() {
@@ -3974,7 +4269,7 @@ function respawn() {
   const { shots, hits } = player, spot = farSpot(ally.pos);
   removeDropped(); resetPlayer();
   Object.assign(player, { shots, hits, shield: 1.5 });
-  player.pos.set(spot.x, 0, spot.z);
+  player.pos.set(spot.x, 0, spot.z); player.y = floorAt(spot.x, spot.z);
   resetHud(); message('De volta ao combate');
 }
 
@@ -4025,9 +4320,10 @@ function onMessage(m) {
   if (!net.started || !ally) return;
   if (m.t === 'nade') { if (nades.length < 12) addNade(point(m.p), point(m.v).clampLength(0, 40), false); return; }
   if (m.t === 'crate') return breakCrate(m.c | 0, m.r | 0);
+  if (m.t === 'door') { if (fakeDoor && !fakeDoor.used) { fakeDoor.used = true; fakeDoor.sign.material.color.setRGB(3, .35, .2); message('Seu parceiro disparou o alarme'); } return; }
   if (m.t === 'p') {
     ally.to = { x: num(m.x, 0, 40), z: num(m.z, 0, 35), yaw: num(m.yaw) };
-    ally.pitch = num(m.pitch, -1.5, 1.5); ally.lean = num(m.lean, -.5, .5); ally.crouching = !!m.c; ally.prone = !!m.pr; ally.y = num(m.h, 0, 3);
+    ally.pitch = num(m.pitch, -1.5, 1.5); ally.lean = num(m.lean, -.5, .5); ally.crouching = !!m.c; ally.prone = !!m.pr; ally.y = num(m.h, 0, 6);
     ally.torch = !!m.fl; ally.laser = !!m.lz; ally.vel.x = num(m.vx, -8, 8); ally.vel.z = num(m.vz, -8, 8); ally.reload = num(m.reload, 0, 2.6);
     if (m.alive === true && !ally.alive && !(ally.deadT > performance.now() - 1000)) {      // voltou ao jogo
       removeAvatar(); ally = makeAvatar([num(m.x, 0, 40), num(m.z, 0, 35)]);
@@ -4121,7 +4417,7 @@ function startDeath() {
   const yaw = camera.rotation.y;
   const options = [[1, 0], [-1, 0], [0, -1]].map(([side, front]) => {
     const dir = new THREE.Vector3(Math.cos(yaw) * side - Math.sin(yaw) * front, 0, -Math.sin(yaw) * side - Math.cos(yaw) * front);
-    return { side, front, dir, room: rayWorld(new THREE.Vector3(player.pos.x, .4, player.pos.z), dir, 1.8).t + Math.random() * .3 };
+    return { side, front, dir, room: rayWorld(new THREE.Vector3(player.pos.x, player.y + .4, player.pos.z), dir, 1.8).t + Math.random() * .3 };
   }).sort((a, b) => b.room - a.room)[0];
   const gunObj = player.weapon === 'ak' ? operators[0].getObjectByName('gun').clone(true) : dropModel(player.weapon);
   const aim = aimDir(), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
@@ -4145,7 +4441,7 @@ function deathCamera(dt) {
   const hit = ft - 1.23, bounce = hit > 0 ? Math.exp(-hit * 7) * Math.abs(Math.sin(hit * 17)) * FALL.bounce : 0;
   if (hit > 0 && !d.thud) { d.thud = true; noise(.3, 220, .9 * FALL.thud); noise(.12, 900, .25 * FALL.thud); }
   const reach = Math.min(.75, Math.max(0, d.room - .35)) * tip + .08 * knees;
-  const height = lerp(lerp(d.from.y, .92, knees), .17, tip) + bounce * .07;
+  const under = floorAt(d.from.x, d.from.z), height = lerp(lerp(d.from.y, under + .92, knees), under + .17, tip) + bounce * .07;
   camera.position.set(d.from.x + d.dir.x * reach, height, d.from.z + d.dir.z * reach);
   const sway = Math.sin(d.t * 9) * .05 * Math.max(0, 1 - d.t);
   camera.rotation.set(
@@ -4157,22 +4453,23 @@ function deathCamera(dt) {
   if (!d.rest) {
     d.vel.y -= 9.8 * dt;
     const next = g.position.clone().addScaledVector(d.vel, dt);
-    if (solid(toCell(next.x, g.position.z).c, toCell(next.x, g.position.z).r) && next.y < CRATE_H) { d.vel.x *= -.3; next.x = g.position.x; }
-    if (solid(toCell(g.position.x, next.z).c, toCell(g.position.x, next.z).r) && next.y < CRATE_H) { d.vel.z *= -.3; next.z = g.position.z; }
+    if (solid(toCell(next.x, g.position.z).c, toCell(next.x, g.position.z).r) && next.y - floorAt(d.from.x, d.from.z) < CRATE_H) { d.vel.x *= -.3; next.x = g.position.x; }
+    if (solid(toCell(g.position.x, next.z).c, toCell(g.position.x, next.z).r) && next.y - floorAt(d.from.x, d.from.z) < CRATE_H) { d.vel.z *= -.3; next.z = g.position.z; }
     g.position.copy(next);
     g.rotateX(d.spin.x * dt); g.rotateY(d.spin.y * dt); g.rotateZ(d.spin.z * dt);
-    if (g.position.y < .06 && d.vel.y < 0) {
-      g.position.y = .06; noise(.09, 2600, clamp(-d.vel.y * .16, .05, .5), 0, 'bandpass');
+    const gunFloor = floorAt(g.position.x, g.position.z);
+    if (g.position.y < gunFloor + .06 && d.vel.y < 0) {
+      g.position.y = gunFloor + .06; noise(.09, 2600, clamp(-d.vel.y * .16, .05, .5), 0, 'bandpass');
       d.vel.y *= -.3; d.vel.x *= .55; d.vel.z *= .55; d.spin.multiplyScalar(.45);
       if (d.vel.y < .35) { d.rest = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, g.rotation.y, Math.PI / 2, 'YXZ')); }
     }
-  } else { g.quaternion.slerp(d.rest, 1 - Math.exp(-14 * dt)); g.position.y = damp(g.position.y, .035, 12, dt); }
+  } else { g.quaternion.slerp(d.rest, 1 - Math.exp(-14 * dt)); g.position.y = damp(g.position.y, floorAt(g.position.x, g.position.z) + .035, 12, dt); }
 }
 
 /* ===================== MENUS ===================== */
 const TITLES = {
   main: ['CQB — KILLHOUSE', 'Limpe a casa. Poucos tiros bastam para derrubar você ou o inimigo.'],
-  maps: ['ESCOLHA O MAPA', 'Killhouse: salas e corredores apertados.\nArmazém: áreas amplas, pilares e muita cobertura.\nLaboratório: escuro, com reatores e instalação danificada.'],
+  maps: ['ESCOLHA O MAPA', 'Killhouse: salas e corredores apertados.\nArmazém: áreas amplas, pilares e muita cobertura.\nLaboratório em ruínas: a céu aberto, com andares, janelas e uma saída suspeita.'],
   mp: ['MULTIPLAYER', 'Jogue com um amigo pela internet.\nUm cria a sala e o outro entra com o código.'],
   host: ['SUA SALA', 'No cooperativo, a dificuldade e o número de inimigos vêm das suas Opções.'],
   join: ['ENTRAR EM SALA', 'Digite o código que seu amigo mandou.'],
@@ -4322,7 +4619,7 @@ function updateHud(dt) {
   $('armor').style.width = p.armor + '%'; html('armorTxt', Math.ceil(p.armor) + '%');
   $('stam').style.width = p.stamina + '%'; html('stamTxt', Math.round(p.stamina) + '%');
   const heavy = bleeding(2), light = bleeding(1), st = [];
-  st.push([p.y > 0 ? 'No ar' : p.prone ? 'Deitado' : p.crouching ? 'Agachado' : 'Em pé', '']);
+  st.push([p.air ? 'No ar' : p.prone ? 'Deitado' : p.crouching ? 'Agachado' : 'Em pé', '']);
   if (heavy.length) st.push(['Hemorragia', 'bad']); else if (light.length) st.push(['Sangrando', 'warn']);
   if (legState() && hurting()) st.push(['Mancando', 'warn']);
   if (armPenalty() > .25) st.push(['Mira instável', 'warn']);
@@ -4449,7 +4746,7 @@ function updateCamera(dt) {
   const move = Math.min(speed / MOVE.walk, 1), r = p.runPose;
   const eightX = Math.cos(p.bob) * lerp(W.walkX, W.runX, r) * .01 * move * bobK, eightY = Math.sin(p.bob * 2) * lerp(W.walkY, W.runY, r) * .01 * move * bobK;
   const lagMax = W.inertiaMax * D, lagX = clamp(p.swayX * .06, -lagMax, lagMax), lagY = clamp(p.swayY * .06, -lagMax, lagMax);
-  const lift = p.y > 0 ? W.jumpLift * .01 * Math.min(1, p.y * 4) : 0;
+  const lift = p.air ? W.jumpLift * .01 : 0;
   gun.position.set(
     lerp(V.hip[0], V.ads[0], a) + eightX - lagX * .12 - hit2 * .15,
     lerp(V.hip[1], V.ads[1], a) + eightY + lagY * .1 + lift - p.land * .01 - busy * (rl ? .06 : .3) - r * W.runDown * .01 - draw * .3 + hit2 * .06,
@@ -4514,6 +4811,7 @@ function step(dt) {
   netStep(dt);
   modeUpdate(dt);
   updateNades(dt);
+  updateDoor(dt);
   updateEffects(dt);
   if (endTimer && (endTimer.t -= dt) <= 0) showEnd(endTimer);
 }
@@ -4523,7 +4821,7 @@ const views = [];
 function buildViews() {
   views.length = 0;
   views.push(...freeCells.flatMap(cell => {
-    const { x, z } = cellCenter(cell.c, cell.r), from = new THREE.Vector3(x, 1, z);
+    const { x, z } = cellCenter(cell.c, cell.r), from = new THREE.Vector3(x, floorAt(x, z) + 1.2, z);
     const open = a => rayWorld(from, new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a))).t;
     return [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4)     // fundo distante e laterais livres
       .filter(yaw => open(yaw) > 5.5 && open(yaw - .6) > 2.8 && open(yaw + .6) > 2.8)
@@ -4541,7 +4839,7 @@ function nextShot() {
   shot.recent = [v, ...shot.recent].slice(0, 3);
   Object.assign(shot, v, { t: 0, y: rand(1.2, 2.1), pitch: rand(-.12, .02), turn: rand(-.03, .03) });
   const dir = new THREE.Vector3(-Math.sin(v.yaw), 0, -Math.cos(v.yaw));
-  shot.focus = clamp(rayWorld(new THREE.Vector3(v.x, 1.2, v.z), dir).t * .7, 2, 9);
+  shot.focus = clamp(rayWorld(new THREE.Vector3(v.x, floorAt(v.x, v.z) + 1.2, v.z), dir).t * .7, 2, 9);
   const light = (lightAt(v.x, v.z) + lightAt(v.x + dir.x * 3, v.z + dir.z * 3)) / 2;
   shot.exposure = clamp(1.5 / (light + .2), 1.7, 3.2);
 }
@@ -4550,7 +4848,7 @@ function updateMenuCamera(dt) {
   const fresh = shot.t >= SHOT_TIME;
   if (fresh) nextShot();
   const move = shot.t * .12;                                    // leve avanço da câmera
-  camera.position.set(shot.x - Math.sin(shot.yaw) * move, shot.y, shot.z - Math.cos(shot.yaw) * move);
+  camera.position.set(shot.x - Math.sin(shot.yaw) * move, floorAt(shot.x, shot.z) + shot.y, shot.z - Math.cos(shot.yaw) * move);
   camera.rotation.set(shot.pitch, shot.yaw + shot.turn * (shot.t - SHOT_TIME / 2), 0);
   camera.fov = 75; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   if (fresh) updateHalos(10);
@@ -4582,7 +4880,7 @@ function render(now) {
   quad.material = blurMat; renderer.setRenderTarget(rtLens); renderer.render(postScene, postCam);
   const c = camMat.uniforms;
   c.uTime.value = now / 1000;
-  c.uExposure.value = .5 * CFG.exposure * $('bright').value * (live ? lens.adapt : shot.exposure * shotFade());
+  c.uExposure.value = .5 * (MAPS[mapIndex].outdoor ? 1.3 : 1) * CFG.exposure * $('bright').value * (live ? lens.adapt : shot.exposure * shotFade());
   c.uSat.value = .82 * LOOK.color * (live ? 1 - clamp((LOW.blood + 15 - p.blood) / 60, 0, .9) * LOW.gray : 1);
   c.uGrain.value = LOOK.grain; c.uVig.value = LOOK.vignette; c.uDistort.value = .17 * LOOK.lens;
   quad.material = camMat; renderer.setRenderTarget(null); renderer.render(postScene, postCam);
@@ -4724,7 +5022,7 @@ function setConfig(values, fromNet = false) {
   if (player.weapon && !weapon().melee) player.ammo = Math.min(player.ammo, cap(weapon()));
   sendConfig();
 }
-for (const [id, m] of Object.entries(MODES)) $('gameMode').add(new Option(m.name, id));
+for (const [id, m] of Object.entries(MODES)) if (!m.off) $('gameMode').add(new Option(m.name, id));       // zumbi está parado
 const showMode = () => $('modeDesc').textContent = MODES[$('gameMode').value].desc;
 $('gameMode').addEventListener('change', showMode); showMode();
 /* link de convite: ?sala=CODIGO já abre a tela de entrar com o código preenchido */
@@ -4734,7 +5032,7 @@ if (invite.length === 5) {
 }
 
 // acesso para depuração no console (F12)
-window.cqb = { MODES, LADDER, setCustomMap, cleanMap, CUSTOM, get game() { return game; }, modeStuff, NADE, nades, throwNade, explode, colliders, get MAP() { return MAP; }, damageCrate, range, startRange, rangeOption, inRange, voice, initAudio,WEIGHT, CAM, RECOIL, AIM, ADSCFG, STEP, TIRED, HURT, LOW, SND, FALL, LOOK, jump, toggleProne, toggleCrouch, rayEntity, CFG, KNOBS, setConfig, saveWallet, MOVE, WEAPONS, wallet, selectSlot, reload, models, renderShop, toggleTorch, exposureOf, botLook, lightUniforms, updateAmbient, STATIC_AT, amb, get death() { return death; }, camera, die, hostRoom, joinRoom, hostStart, get net() { return net; }, get ally() { return ally; }, loadMap, MAPS, pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
+window.cqb = { floorAt, levelAt, collide, walkable, get fakeDoor() { return fakeDoor; }, MODES, LADDER, setCustomMap, cleanMap, CUSTOM, get game() { return game; }, modeStuff, NADE, nades, throwNade, explode, colliders, get MAP() { return MAP; }, damageCrate, range, startRange, rangeOption, inRange, voice, initAudio,WEIGHT, CAM, RECOIL, AIM, ADSCFG, STEP, TIRED, HURT, LOW, SND, FALL, LOOK, jump, toggleProne, toggleCrouch, rayEntity, CFG, KNOBS, setConfig, saveWallet, MOVE, WEAPONS, wallet, selectSlot, reload, models, renderShop, toggleTorch, exposureOf, botLook, lightUniforms, updateAmbient, STATIC_AT, amb, get death() { return death; }, camera, die, hostRoom, joinRoom, hostStart, get net() { return net; }, get ally() { return ally; }, loadMap, MAPS, pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
   get state() { return state; }, set god(v) { god = v; } };
 </script>
 <!-- ===================== PEERJS (conexão direta) ===================== -->
