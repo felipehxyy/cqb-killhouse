@@ -110,6 +110,33 @@
   .opt input[type=checkbox] { width:18px; height:18px; accent-color:#d9822b; }
   select { background:#222a31; color:#fff; border:1px solid #3a454f; border-radius:4px; padding:4px 8px; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 24px; font-size:13px; }
+  #topbar { position:absolute; left:0; right:0; top:0; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 3vw; background:linear-gradient(180deg, rgba(3,4,6,.92), rgba(3,4,6,0)); z-index:3; }
+  #topbar[hidden] { display:none; }
+  #tabs { position:relative; display:flex; gap:4px; }
+  #tabs button { position:relative; background:none; border:0; color:#9aa3ab; font:700 15px Bahnschrift,"Segoe UI",sans-serif; letter-spacing:2px; padding:20px 16px; cursor:pointer; transition:color .18s, transform .18s, text-shadow .18s; }
+  #tabs button:hover { color:#fff; transform:translateY(-2px); text-shadow:0 0 14px rgba(242,157,66,.8); }
+  #tabs button.on { color:#fff; }
+  #tabLine { position:absolute; left:0; bottom:10px; height:3px; width:60px; background:#f29d42; box-shadow:0 0 12px #f29d42; border-radius:2px; transition:left .28s cubic-bezier(.3,1.4,.5,1), width .28s cubic-bezier(.3,1.4,.5,1); pointer-events:none; }
+  #stat { display:flex; align-items:center; gap:14px; font:700 14px Bahnschrift,"Segoe UI",sans-serif; letter-spacing:1px; color:#cfd6dc; }
+  #statMoney { color:#7ddf8a; }
+  #statXp { width:150px; height:7px; background:#2a3138; border-radius:4px; overflow:hidden; }
+  #statXp i { display:block; height:100%; width:0; background:linear-gradient(90deg,#d9822b,#f2b04a); transition:width .8s cubic-bezier(.2,.9,.3,1); }
+  #statRank { min-width:34px; height:34px; line-height:34px; text-align:center; background:#1c2227; border:1px solid #d9822b; color:#f29d42; font-size:18px; }
+  #hoverInfo { position:absolute; right:6vw; top:50%; width:min(340px,30vw); transform:translateY(-50%) translateX(24px); opacity:0; pointer-events:none; transition:opacity .22s, transform .22s; padding:18px 20px; background:rgba(8,10,12,.72); border-left:3px solid #d9822b; backdrop-filter:blur(3px); z-index:2; }
+  #hoverInfo.show { opacity:1; transform:translateY(-50%) translateX(0); }
+  #hoverInfo b { display:block; font:700 20px Bahnschrift,"Segoe UI",sans-serif; letter-spacing:3px; color:#f29d42; margin-bottom:8px; }
+  #hoverInfo p { color:#c5ccd2; line-height:1.55; font-size:14px; }
+  #menu::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle 360px at var(--mx,30%) var(--my,50%), rgba(242,157,66,.13), transparent 70%); }
+  #menu.tabbed #box { padding-top:70px; }
+  #menu.tabbed #s-main [data-act=career], #menu.tabbed #s-main [data-act=shop], #menu.tabbed #s-main [data-act=options], #menu.tabbed #s-main [data-act=controls] { display:none; }
+  .screen:not([hidden]) { animation:scrIn .26s ease-out; }
+  @keyframes scrIn { from { opacity:0; transform:translateX(-18px); } to { opacity:1; transform:none; } }
+  .screen button { transition:background .15s, color .15s, padding-left .15s, transform .15s, box-shadow .15s; }
+  .screen button:hover { box-shadow:0 0 18px rgba(217,130,43,.35); }
+  body.mobile #topbar { height:40px; padding:0 8px; }
+  body.mobile #tabs button { font-size:10px; letter-spacing:1px; padding:12px 7px; }
+  body.mobile #stat { gap:6px; font-size:10px; } body.mobile #statXp { width:60px; } body.mobile #statRank { min-width:22px; height:22px; line-height:22px; font-size:12px; }
+  body.mobile #menu.tabbed #box { padding-top:44px; } body.mobile #hoverInfo { display:none; }
   .hint { font-size:12px; color:#98a1a9; line-height:1.5; margin-top:8px; }
   #tutBody { font-size:14px; line-height:1.55; color:#d6dbe0; max-width:520px; min-height:150px; white-space:pre-line; }
   #tutBody kbd { display:inline-block; padding:0 6px; border:1px solid #6c757d; border-radius:3px; background:#1d2226; font:700 12px Bahnschrift,sans-serif; }
@@ -288,10 +315,145 @@
   #nosignal div { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:14px 34px; text-align:center; background:rgba(0,0,0,.82); border:2px solid #e9ece4; font:700 38px Consolas,monospace; letter-spacing:7px; color:#fff; text-shadow:3px 0 #ff2a2a, -3px 0 #19d6ff; white-space:nowrap; }
   #nosignal small { display:block; margin-top:4px; font-size:14px; letter-spacing:4px; }
   body.mobile #nosignal div { font-size:24px; padding:10px 20px; }
+
+  /* ===== abas: equipamento, loja, contratos, perfil e configurações ===== */
+  #menu.wide #box { width:min(1140px, 90vw); max-height:97vh; }
+  #menu.wide #title { font-size:32px; } #menu.wide #sub { margin:4px 0 12px; }
+  .screen .gear button, .screen .cts button, .screen .subtabs button, .screen .optrow button { width:auto; border-left:0; padding:8px 11px; font-size:12px; letter-spacing:1px; box-shadow:none; }
+  .screen .gear button:hover, .screen .cts button:hover, .screen .subtabs button:hover { padding-left:11px; }
+  .screen .optrow button:hover { padding-left:16px; }
+  .gear { display:grid; grid-template-columns:196px minmax(280px,1fr) minmax(240px,420px); gap:16px; width:100%; align-items:start; }
+  .gear h4 { font:700 11px Bahnschrift,sans-serif; letter-spacing:3px; color:#e8a13a; margin:12px 0 6px; }
+  #gearClasses { display:flex; flex-direction:column; gap:6px; } #gearClasses h4 { margin-top:0; }
+  .screen #gearClasses button { position:relative; text-align:left; background:rgba(255,255,255,.06); color:#ddd; }
+  .screen #gearClasses button:hover { background:rgba(255,255,255,.16); color:#fff; transform:translateX(3px); }
+  .screen #gearClasses button.on { background:rgba(242,157,66,.2); border-left:3px solid #f29d42; color:#fff; }
+  #gearClasses small { display:block; margin-top:2px; font:400 10px "Segoe UI",sans-serif; letter-spacing:0; color:#98a1a9; }
+  #gearClasses em { position:absolute; right:7px; top:6px; font-style:normal; font-size:8px; color:#f29d42; }
+  .gcard { display:grid; grid-template-columns:1fr auto; gap:1px 10px; margin-bottom:7px; padding:9px 12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); cursor:pointer; transition:transform .16s, border-color .16s, background .16s; }
+  .gcard:hover { transform:translateX(5px); border-color:#d9822b; }
+  .gcard.sel { background:rgba(242,157,66,.13); border-color:#f29d42; }
+  .gcard span { grid-column:1; font:700 10px Bahnschrift,sans-serif; letter-spacing:2px; color:#f29d42; }
+  .gcard b { grid-column:1; font:700 20px Bahnschrift,sans-serif; letter-spacing:1px; }
+  .gcard small, .gcard i { grid-column:1; font-size:11px; font-style:normal; color:#aab2ba; } .gcard i { color:#8dc8ff; }
+  .screen .gcard button { grid-column:2; grid-row:1 / span 4; align-self:center; background:#8c2b24; color:#fff; }
+  .screen .gcard button:hover { background:#c0392b; color:#fff; }
+  .picker { display:flex; flex-direction:column; gap:5px; margin:-2px 0 9px 12px; padding:7px; background:rgba(0,0,0,.5); border-left:2px solid #d9822b; animation:scrIn .2s ease-out; }
+  .screen .picker button { text-align:left; background:rgba(255,255,255,.07); color:#eee; }
+  .screen .picker button:hover { background:#d9822b; color:#111; }
+  .screen .picker button.on { border-left:3px solid #8dff7a; } .screen .picker button.locked { opacity:.55; }
+  .picker small { display:block; font:400 11px "Segoe UI",sans-serif; letter-spacing:0; opacity:.8; }
+  .swatches { display:flex; flex-wrap:wrap; gap:9px; }
+  .screen .gear button.swatch { position:relative; width:30px; height:30px; padding:0; background:var(--c); border:2px solid #0c0e10; border-radius:5px; transition:transform .15s; }
+  .screen .gear button.swatch:hover { padding:0; background:var(--c); transform:scale(1.22); }
+  .screen .gear button.swatch.on { outline:2px solid #fff; outline-offset:1px; }
+  .screen .gear button.swatch.locked { opacity:.38; } .swatch.locked::after { content:"\00d7"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:700 18px sans-serif; color:#fff; text-shadow:0 0 3px #000; }
+  #gearLooks { text-align:left; } #gearLooks h4 { margin:10px 0 6px; } #gearLooks .hint { margin-top:6px; min-height:30px; }
+  .screen .gear button.swatch { box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
+  #ctSteps u { box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
+  .kit span { display:inline-block; margin:0 5px 5px 0; padding:4px 8px; font-size:11px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); }
+  #gearPreview { position:sticky; top:0; padding:8px; text-align:center; background:radial-gradient(ellipse at center, rgba(120,145,180,.22), rgba(0,0,0,.45) 75%); border:1px solid rgba(255,255,255,.1); }
+  #gunView { display:block; width:100%; height:auto; cursor:ew-resize; }
+  #gearPreview b { display:block; font:700 15px Bahnschrift,sans-serif; letter-spacing:2px; } #gearPreview small { color:#8d969e; font-size:11px; }
+
+  .cts { width:100%; }
+  #ctList { display:flex; flex-wrap:wrap; gap:6px; }
+  .screen #ctList button { position:relative; min-width:138px; overflow:hidden; text-align:left; padding-bottom:12px; background:rgba(255,255,255,.06); color:#ddd; border:1px solid transparent; }
+  .screen #ctList button:hover { background:rgba(255,255,255,.15); color:#fff; transform:translateY(-2px); }
+  .screen #ctList button.on { border-color:#f29d42; background:rgba(242,157,66,.14); color:#fff; }
+  #ctList em { float:right; margin-left:10px; font-style:normal; color:#98a1a9; }
+  #ctList i { position:absolute; left:0; bottom:0; height:3px; background:#f29d42; }
+  #ctDetail { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:14px 0 10px; }
+  .ctInfo span { font:700 12px Bahnschrift,sans-serif; letter-spacing:2px; color:#ff6a5a; }
+  .ctInfo h2 { margin:6px 0 2px; font:700 30px Bahnschrift,sans-serif; letter-spacing:2px; text-transform:uppercase; }
+  .ctInfo small { color:#98a1a9; } .ctInfo p { margin:14px 0 4px; font:700 17px Bahnschrift,sans-serif; }
+  .ctInfo .bar { height:7px; margin:6px 0; background:#2b3238; } .ctInfo .bar i { display:block; height:100%; background:linear-gradient(90deg,#d9822b,#f2c14a); transition:width .5s; }
+  .ctPrize { display:flex; align-items:center; justify-content:center; min-height:160px; background:radial-gradient(circle, color-mix(in srgb, var(--c) 48%, transparent), rgba(0,0,0,.5) 72%); border:1px solid rgba(255,255,255,.12); }
+  .ctPrize svg { width:160px; height:120px; fill:var(--c); stroke:#000; stroke-width:.8; filter:drop-shadow(0 7px 10px #000); animation:floaty 3s ease-in-out infinite; }
+  @keyframes floaty { 50% { transform:translateY(-9px) rotate(-3deg); } }
+  #ctSteps { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; }
+  .screen #ctSteps button { display:flex; flex-direction:column; gap:4px; min-height:104px; text-align:left; background:rgba(255,255,255,.05); color:#ddd; border:1px solid rgba(255,255,255,.12); }
+  .screen #ctSteps button:hover { background:rgba(255,255,255,.14); color:#fff; transform:translateY(-5px); }
+  #ctSteps span { color:#8d969e; } #ctSteps u { display:block; height:24px; background:var(--c); }
+  #ctSteps small { font:400 10px "Segoe UI",sans-serif; letter-spacing:0; color:#98a1a9; }
+  .screen #ctSteps button.done { border-color:#4f9a62; } #ctSteps .done small { color:#8dff9a; }
+  .screen #ctSteps button.now { border-color:#f29d42; box-shadow:0 0 12px rgba(242,157,66,.4); }
+
+  #menu.wide #careerBody { width:100%; }
+  #careerBody h3 small { margin-left:8px; font-weight:400; letter-spacing:0; color:#98a1a9; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(128px,1fr)); gap:8px; }
+  .stats .stat { padding:8px 12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); transition:transform .15s, border-color .15s; }
+  .stats .stat:hover { transform:translateY(-2px); border-color:#f29d42; }
+  .stats span { display:block; font:700 10px Bahnschrift,sans-serif; letter-spacing:2px; color:#98a1a9; } .stats b { font:700 24px Bahnschrift,sans-serif; }
+  .top { display:grid; grid-template-columns:34px 1fr auto; gap:10px; align-items:center; padding:8px 12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
+  .top em { font-style:normal; color:#f29d42; font-weight:700; } .top b { display:block; font:700 15px Bahnschrift,sans-serif; } .top small { display:block; font-size:11px; color:#98a1a9; }
+  .top i { display:block; height:4px; margin-top:4px; background:#f2c14a; } .top strong { font:700 22px Bahnschrift,sans-serif; }
+  .achs { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:8px; }
+  .ach { padding:8px 11px; background:rgba(255,255,255,.04); border-left:3px solid #4a5056; opacity:.55; }
+  .ach.on { opacity:1; border-left-color:#f2c14a; background:rgba(242,193,74,.12); } .ach b { display:block; font-size:13px; } .ach small { font-size:11px; color:#b6bec5; }
+
+  #menu.wide #shop { width:100%; display:grid; grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); align-content:start; }
+  #menu.wide #shop h3 { grid-column:1 / -1; }
+  #shop .sw { display:inline-block; width:12px; height:12px; margin-right:8px; border:1px solid #000; vertical-align:-1px; }
+  #shop .item { transition:transform .15s, background .15s; } #shop .item:hover { transform:translateY(-2px); background:rgba(255,255,255,.1); }
+
+  .screen .subtabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
+  .screen .subtabs button { background:rgba(255,255,255,.06); color:#c2c9d0; } .screen .subtabs button:hover { background:rgba(255,255,255,.18); color:#fff; }
+  .screen .subtabs button.on { background:#d9822b; color:#111; }
+  .pane { display:flex; flex-direction:column; gap:5px; width:min(640px,100%); animation:scrIn .22s ease-out; } .pane[hidden] { display:none; }
+  .pane .opt { width:100%; gap:12px; padding:0 6px; transition:background .15s; } .pane .opt:hover { background:rgba(255,255,255,.06); }
+  .opt .ctl { display:flex; align-items:center; gap:10px; } .opt output { min-width:36px; text-align:right; font:700 12px Consolas,monospace; color:#f29d42; }
+  .optrow { display:flex; gap:8px; margin-top:8px; }
+  #s-options .subtabs button, #s-options .optrow button { margin-top:0; }
+  body.mobile #s-options:not([hidden]) { display:flex; flex-direction:column; }
+  body.mobile #s-options .subtabs button { padding:5px 8px; font-size:10px; } body.mobile .pane .opt { min-height:26px; font-size:11px; }
+  #hoverInfo p { white-space:pre-line; }
+
+  #toasts { position:fixed; right:18px; top:92px; z-index:30; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+  .toast { min-width:220px; max-width:320px; padding:9px 14px; background:rgba(12,14,16,.93); border-left:3px solid #f29d42; animation:toastIn .3s ease-out, toastOut .4s ease-in 4.1s forwards; }
+  .toast b { display:block; font:700 11px Bahnschrift,sans-serif; letter-spacing:3px; color:#f29d42; } .toast span { font-size:13px; color:#eee; }
+  @keyframes toastIn { from { transform:translateX(40px); opacity:0; } } @keyframes toastOut { to { transform:translateX(40px); opacity:0; } }
+  #smudge { position:fixed; inset:0; z-index:1; overflow:hidden; pointer-events:none; }
+  #smudge i { position:absolute; border-radius:50%; background:radial-gradient(circle, rgba(105,8,6,.6) 0%, rgba(105,8,6,.3) 45%, transparent 70%); filter:blur(3px); animation:smudgeFade 5s ease-in forwards; }
+  @keyframes smudgeFade { 0%, 55% { opacity:1; } 100% { opacity:0; } }
+  #nadeWarn { display:none; position:absolute; left:50%; top:50%; width:0; height:0; }
+  #nadeWarn i { position:absolute; left:-11px; top:-118px; border-left:11px solid transparent; border-right:11px solid transparent; border-bottom:20px solid #ff5a3a; transform-origin:11px 118px; filter:drop-shadow(0 0 4px #000); }
+  #nadeWarn b { position:absolute; left:-70px; top:84px; width:140px; text-align:center; font:700 13px Bahnschrift,sans-serif; letter-spacing:4px; color:#ff5a3a; text-shadow:0 0 4px #000; }
+  body.cross-dot #cross i, body.cross-ring #cross i { display:none; }
+  body.cross-dot #cross::after { content:""; position:absolute; left:-2px; top:-2px; width:4px; height:4px; border-radius:50%; background:#e8ffe8; box-shadow:0 0 3px #000; }
+  body.cross-ring #cross::after { content:""; position:absolute; left:-9px; top:-9px; width:14px; height:14px; border:2px solid #e8ffe8; border-radius:50%; box-shadow:0 0 3px #000; }
+  body.nohud #hud > :not(#opPrompt):not(#subtitle):not(#msg):not(#touch):not(#cross):not(#hitmark):not(#nadeWarn):not(#droneHud):not(#droneFx):not(#dirs) { display:none !important; }
+  body.norec #rec { display:none !important; }
+
+  @media (max-width:1100px) { .gear { grid-template-columns:170px minmax(0,1fr); } #gearPreview { position:static; grid-column:1 / -1; max-width:420px; } }
+  body.mobile .screen .gear button, body.mobile .screen .cts button, body.mobile .screen .subtabs button, body.mobile .screen .optrow button { width:auto; }
+  body.mobile .screen .gear button:hover, body.mobile .screen .subtabs button:hover { padding-left:7px; }
+  body.mobile .screen .gear .gcard button { padding:8px 9px; } body.mobile .screen .gear button.swatch:hover { padding:0; }
+  body.mobile #gearClasses em { position:static; display:block; margin-top:1px; font-size:7px; }
+  body.mobile .screen #ctList button { padding:6px 8px 9px; } body.mobile .screen #ctSteps button { padding:6px; }
+  body.mobile #menu.wide #box { width:96vw; } body.mobile #menu.wide #title { font-size:20px; } body.mobile #menu.wide #sub { margin:2px 0 6px; }
+  body.mobile #tabs button { font-size:9px; letter-spacing:0; padding:12px 5px; } body.mobile #statXp { display:none; }
+  body.mobile .gear { grid-template-columns:118px minmax(0,1fr); gap:8px; } body.mobile #gearPreview { position:static; grid-column:1 / -1; } body.mobile #gunView, body.mobile #gearPreview > b, body.mobile #gearPreview > small { display:none; }
+  body.mobile .screen .gear button { padding:5px 7px; font-size:10px; } body.mobile .screen .gear button.swatch { width:24px; height:24px; padding:0; }
+  body.mobile .gcard b { font-size:15px; }
+  body.mobile #ctDetail { grid-template-columns:1.4fr 1fr; gap:8px; margin:8px 0; } body.mobile .ctInfo h2 { font-size:18px; } body.mobile .ctPrize { min-height:90px; } body.mobile .ctPrize svg { width:90px; height:68px; }
+  body.mobile #ctSteps { grid-template-columns:repeat(3, minmax(0,1fr)); } body.mobile .screen #ctSteps button { min-height:70px; font-size:10px; }
+  body.mobile .screen #ctList button { min-width:108px; font-size:10px; }
+  body.mobile .pane { gap:2px; } body.mobile #toasts { top:44px; right:8px; } body.mobile .toast { min-width:170px; padding:5px 9px; }
+  .armory { display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px; align-items:start; }
+  .armory svg { width:64px; margin-top:6px; position:sticky; top:4px; } .armory path { stroke:rgba(235,240,230,.65); stroke-width:1.6; transition:fill .25s; }
+  .aslot { display:grid; grid-template-columns:1fr auto; gap:1px 10px; margin-bottom:6px; padding:7px 11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-left:4px solid var(--c); transition:transform .16s, background .16s; }
+  .aslot:hover { transform:translateX(4px); background:rgba(255,255,255,.09); }
+  .aslot span { grid-column:1; font:700 10px Bahnschrift,sans-serif; letter-spacing:2px; color:var(--c); } .aslot b { grid-column:1; font:700 15px Bahnschrift,sans-serif; letter-spacing:1px; }
+  .aslot small { grid-column:1; font-size:11px; color:#aab2ba; }
+  .screen .gear .aslot button { grid-column:2; grid-row:1 / span 3; align-self:center; background:#8c2b24; color:#fff; } .screen .gear .aslot button:hover { background:#c0392b; color:#fff; }
+  .armory .picker { margin-left:0; }
+  #status em.g1 { color:#8cc4ff; } #status em.g2 { color:#d2a8ff; } #status em.g3 { color:#ffd27a; }
+  body.mobile .armory { grid-template-columns:42px minmax(0,1fr); gap:6px; } body.mobile .armory svg { width:42px; } body.mobile .aslot b { font-size:12px; } body.mobile .screen .gear .aslot button { padding:7px 8px; }
 </style>
 </head>
 <body>
-<div id="dim"></div><div id="vignette"></div><div id="flash"></div><div id="whiteout"></div>
+<div id="dim"></div><div id="vignette"></div><div id="flash"></div><div id="whiteout"></div><div id="smudge"></div><div id="toasts"></div>
 
 <div id="nosignal"><canvas id="snow" width="320" height="180"></canvas><div>DISCONNECTED<small>SEM SINAL · BODYCAM 07</small></div></div>
 
@@ -320,6 +482,7 @@
   </div>
   <div id="cross"><i class="h" id="cl"></i><i class="h" id="cr"></i><i class="v" id="ct"></i><i class="v" id="cb"></i></div>
   <div id="hitmark"></div>
+  <div id="nadeWarn"><i></i><b>GRANADA</b></div>
   <div id="rec"><i>●</i> REC <span id="clock"></span><br>BODYCAM 07 · UNIDADE 1</div>
   <div id="dirs"></div>
   <div id="top"><span id="topLabel">Alvos</span><div id="targets"></div><span id="timer">00:00</span></div>
@@ -378,17 +541,31 @@
   <div id="msg"></div>
 </div>
 
-<div id="menu" class="main"><div id="box">
+<div id="menu" class="main">
+  <div id="topbar" hidden>
+    <nav id="tabs">
+      <button data-act="tabplay" data-tab="play">JOGAR</button>
+      <button data-act="tabgear" data-tab="gear">EQUIPAMENTO</button>
+      <button data-act="tabstore" data-tab="store">LOJA</button>
+      <button data-act="tabcon" data-tab="con">CONTRATOS</button>
+      <button data-act="tabprof" data-tab="prof">PERFIL</button>
+      <button data-act="tabcfg" data-tab="cfg">CONFIGURAÇÕES</button>
+      <i id="tabLine"></i>
+    </nav>
+    <div id="stat"><span id="statMoney"></span><span id="statXp"><i></i></span><span id="statRank"></span></div>
+  </div>
+  <aside id="hoverInfo"><b></b><p></p></aside>
+  <div id="box">
   <h1 id="title">CQB — KILLHOUSE</h1>
   <p id="sub">Carregando…</p>
 
   <div class="screen" id="s-main">
-    <button class="primary" data-act="play">ENTRAR</button>
-    <button data-act="mp">MULTIPLAYER</button>
-    <button data-act="range">ESTANDE DE TIRO</button>
-    <button data-act="op">OPERAÇÃO POLICIAL</button>
+    <button class="primary" data-info="Missões na Killhouse, Armazém e Laboratório em ruínas, em vários modos: contra o tempo, ondas, bomba e mais." data-act="play">ENTRAR</button>
+    <button data-info="Jogue com um amigo pela internet: cooperativo, 1 contra 1 ou operação policial em dupla." data-act="mp">MULTIPLAYER</button>
+    <button data-info="Treine mira e recuo sem risco, com alvos e estatísticas de precisão." data-act="range">ESTANDE DE TIRO</button>
+    <button data-info="Casa nova a cada vez: renda os suspeitos, proteja os civis, negocie com o refém, revista as provas e saia sem errar." data-act="op">OPERAÇÃO POLICIAL</button>
     <button data-act="career">CARREIRA</button>
-    <button data-act="tutorial">COMO JOGAR</button>
+    <button data-info="Aprenda do zero: movimento, tiro, limpar salas e as regras da operação. Dá pra pular." data-act="tutorial">COMO JOGAR</button>
     <button data-act="shop">LOJA</button>
     <button data-act="options">OPÇÕES</button>
     <button data-act="controls">CONTROLES</button>
@@ -453,8 +630,8 @@
   </div>
 
   <div class="screen" id="s-shop" hidden>
-    <button data-act="back">VOLTAR</button>
     <div id="shop"></div>
+    <button data-act="back">VOLTAR</button>
   </div>
 
   <div class="screen" id="s-op" hidden>
@@ -465,26 +642,82 @@
     <button data-act="back">VOLTAR</button>
   </div>
 
-  <div class="screen" id="s-career" hidden>
+  <div class="screen" id="s-gear" hidden>
+    <div class="gear">
+      <aside id="gearClasses"></aside>
+      <section id="gearMain"></section>
+      <aside id="gearPreview"><canvas id="gunView" width="520" height="300"></canvas><b id="gunViewName"></b><small>passe o mouse para girar</small><div id="gearLooks"></div></aside>
+    </div>
     <button data-act="back">VOLTAR</button>
+  </div>
+
+  <div class="screen" id="s-contracts" hidden>
+    <div class="cts">
+      <div id="ctList"></div>
+      <div id="ctDetail"></div>
+      <div id="ctSteps"></div>
+    </div>
+    <button data-act="back">VOLTAR</button>
+  </div>
+
+  <div class="screen" id="s-career" hidden>
     <div id="careerBody"></div>
+    <button data-act="back">VOLTAR</button>
   </div>
 
   <div class="screen" id="s-options" hidden>
-    <label class="opt">Aparelho <select id="device"><option value="auto">Automático</option><option value="pc">PC</option><option value="mobile">Celular</option></select></label>
-    <label class="opt">Gráficos <select id="quality"><option value="full">Completos</option><option value="light">Leves</option></select></label>
-    <label class="opt">Dificuldade
-      <select id="diff"><option value="easy">Recruta</option><option value="normal" selected>Operador</option><option value="hard">Veterano</option></select>
-    </label>
-    <label class="opt">Inimigos <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
-    <label class="opt">Sensibilidade <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1.3"></label>
-    <label class="opt">Campo de visão <input id="fov" type="range" min="70" max="115" step="1" value="90"></label>
-    <label class="opt">Brilho <input id="bright" type="range" min="0.5" max="2" step="0.05" value="1"></label>
-    <label class="opt">Desfoque <input id="blur" type="range" min="0" max="2" step="0.1" value="1"></label>
-    <label class="opt">Cor do laser <select id="lasercor"><option value="red">Vermelho</option><option value="green">Verde</option></select></label>
-    <label class="opt">Mira livre (a arma se mexe antes da câmera) <input id="free" type="checkbox"></label>
-    <label class="opt">Mira na tela <input id="crosshair" type="checkbox"></label>
-    <button data-act="back">VOLTAR</button>
+    <nav class="subtabs">
+      <button type="button" data-pane="ctl" class="on">CONTROLES</button>
+      <button type="button" data-pane="game">JOGABILIDADE</button>
+      <button type="button" data-pane="gfx">GRÁFICOS</button>
+      <button type="button" data-pane="snd">ÁUDIO</button>
+      <button type="button" data-pane="cam">CÂMERA</button>
+    </nav>
+    <div class="pane" data-pane-id="ctl">
+      <label class="opt">Sensibilidade <span class="ctl"><input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1.3"><output data-for="sens"></output></span></label>
+      <label class="opt">Sensibilidade ao mirar <span class="ctl"><input id="cfg_adsSens" type="range" min="0.3" max="2" step="0.05" value="1"><output data-for="cfg_adsSens"></output></span></label>
+      <label class="opt">Mirar (botão direito) <select id="cfg_adsMode"><option value="hold" selected>Segurar</option><option value="toggle">Alternar</option></select></label>
+      <label class="opt">Suavização da mira (0 = direto) <span class="ctl"><input id="cfg_smooth" type="range" min="0" max="1" step="0.05" value="0"><output data-for="cfg_smooth"></output></span></label>
+      <label class="opt">Inverter eixo vertical <input id="cfg_invertY" type="checkbox"></label>
+      <label class="opt">Inclinar (Q e E) <select id="cfg_leanMode"><option value="hold" selected>Segurar</option><option value="toggle">Alternar</option></select></label>
+      <label class="opt">Agachar (C) <select id="cfg_crouchMode"><option value="toggle" selected>Alternar</option><option value="hold">Segurar</option></select></label>
+      <label class="opt">Mira livre (a arma se mexe antes da câmera) <input id="free" type="checkbox"></label>
+      <label class="opt">Aparelho <select id="device"><option value="auto">Automático</option><option value="pc">PC</option><option value="mobile">Celular</option></select></label>
+    </div>
+    <div class="pane" data-pane-id="game" hidden>
+      <label class="opt">Dificuldade <select id="diff"><option value="easy">Recruta</option><option value="normal" selected>Operador</option><option value="hard">Veterano</option></select></label>
+      <label class="opt">Inimigos <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+      <label class="opt">Campo de visão <span class="ctl"><input id="fov" type="range" min="70" max="115" step="1" value="90"><output data-for="fov"></output></span></label>
+      <label class="opt">HUD do jogo <input id="cfg_hud" type="checkbox" checked></label>
+      <label class="opt">Mira na tela <input id="crosshair" type="checkbox"></label>
+      <label class="opt">Estilo da mira na tela <select id="cfg_crossStyle"><option value="cross" selected>Cruz</option><option value="dot">Ponto</option><option value="ring">Círculo</option></select></label>
+      <label class="opt">Marcador de acerto <input id="cfg_hitmark" type="checkbox" checked></label>
+      <label class="opt">Indicador de onde veio o dano <input id="cfg_damageDir" type="checkbox" checked></label>
+      <label class="opt">Aviso de granada <input id="cfg_nadeWarn" type="checkbox" checked></label>
+      <label class="opt">Avisos de abate <input id="cfg_killFeed" type="checkbox" checked></label>
+      <label class="opt">Marcador do parceiro <input id="cfg_allyTag" type="checkbox" checked></label>
+    </div>
+    <div class="pane" data-pane-id="gfx" hidden>
+      <label class="opt">Gráficos <select id="quality"><option value="full">Completos</option><option value="light">Leves</option></select></label>
+      <label class="opt">Brilho <span class="ctl"><input id="bright" type="range" min="0.5" max="2" step="0.05" value="1"><output data-for="bright"></output></span></label>
+      <label class="opt">Desfoque <span class="ctl"><input id="blur" type="range" min="0" max="2" step="0.1" value="1"><output data-for="blur"></output></span></label>
+      <label class="opt">Cor do laser <select id="lasercor"><option value="red">Vermelho</option><option value="green">Verde</option></select></label>
+      <label class="opt">Efeitos de sangue <input id="cfg_blood" type="checkbox" checked></label>
+      <label class="opt">Marcas e poeira de bala <input id="cfg_impacts" type="checkbox" checked></label>
+      <label class="opt">Cápsulas ejetadas <input id="cfg_casings" type="checkbox" checked></label>
+      <label class="opt">Sangue na lente quando ferido <input id="cfg_smudge" type="checkbox" checked></label>
+    </div>
+    <div class="pane" data-pane-id="snd" hidden>
+      <label class="opt">Volume geral <span class="ctl"><input id="cfg_volume" type="range" min="0" max="1" step="0.05" value="1"><output data-for="cfg_volume"></output></span></label>
+      <label class="opt">Volume das falas e gemidos <span class="ctl"><input id="cfg_voices" type="range" min="0" max="1.5" step="0.05" value="1"><output data-for="cfg_voices"></output></span></label>
+      <p class="hint">O jogo não tem música: o que você ouve é combate, passos e falas.</p>
+    </div>
+    <div class="pane" data-pane-id="cam" hidden>
+      <label class="opt">Modo câmera corporal (lente curva e granulação) <input id="cfg_bodycam" type="checkbox" checked></label>
+      <label class="opt">Marca da câmera (REC, hora e unidade) <input id="cfg_recOverlay" type="checkbox" checked></label>
+      <p class="hint">Desligue o modo câmera corporal para uma imagem limpa. O campo de visão fica em JOGABILIDADE.</p>
+    </div>
+    <div class="optrow"><button type="button" data-act="resetopt">PADRÃO ORIGINAL</button><button type="button" data-act="back">VOLTAR</button></div>
   </div>
 
   <div class="screen" id="s-controls" hidden>
@@ -3303,6 +3536,7 @@ function setViewWeapon(id) {
   rail.visible = !!v.rail;
   if (v.rail) { rail.position.set(v.rail[0], v.rail[1], v.rail[2]); rail.scale.setScalar(v.rail[3]); }
   muzzle.position.fromArray(v.muzzle); vmFlash.position.fromArray(v.muzzle); muzzle.scale.setScalar(v.flash || 1);
+  if (metaReady) applyFinish(id);                          // acabamento escolhido na classe
 }
 const dropMats = new Map();
 function dropModel(id) {                      // a arma que cai no chão quando se morre
@@ -3438,13 +3672,16 @@ function tracer(a, b, color) {
 const holeGeo = new THREE.CircleGeometry(.025, 8), holeMat = litMaterial({ color: 0x151310 });
 const holes = [];
 function bulletHole(p, n) {
+  if (opt?.impacts === false) return null;
   const m = new THREE.Mesh(holeGeo, holeMat);
   m.position.copy(p).addScaledVector(n, .006); m.lookAt(p.clone().add(n));
   scene.add(m); holes.push(m);
   if (holes.length > 120) scene.remove(holes.shift());
+  return m;
 }
 const bitGeo = new THREE.BoxGeometry(.022, .022, .022), bitMats = new Map();
 function burst(p, color, n) {
+  if ((opt?.blood === false && color === 0x8a0f0f) || (opt?.impacts === false && color === 0xcdbf9f)) return;
   let mt = bitMats.get(color);
   if (!mt) bitMats.set(color, mt = litMaterial({ color }));
   for (let i = 0; i < n; i++) {
@@ -3557,7 +3794,8 @@ function initAudio() {
   actx = new AudioContext();
   master = actx.createDynamicsCompressor();
   muffler = actx.createBiquadFilter(); muffler.type = 'lowpass'; muffler.frequency.value = 20000;
-  master.connect(muffler).connect(actx.destination);
+  userGain = actx.createGain(); userGain.gain.value = opt?.volume ?? 1;
+  master.connect(muffler).connect(userGain).connect(actx.destination);
   noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -3621,7 +3859,7 @@ function voice(kind, pos = null, who = player) {
   lastVoice.set(who, now);
   let v = HURT.groan, pan = 0, muffle = 0;
   if (pos) { const sp = spatial(pos); v *= sp.vol * 1.15; pan = sp.pan; muffle = sp.clear ? 0 : SND.wall; }
-  v *= SND.master * .7;
+  v *= SND.master * .7 * (opt?.voices ?? 1);
   if (!actx || v < .01) return true;
   if (!who.pitch) who.pitch = who === player ? 112 : rand(95, 135);          // cada um tem a sua voz
   const out = actx.createGain(), muff = actx.createBiquadFilter(), p = actx.createStereoPanner();
@@ -3655,7 +3893,8 @@ const newBody = () => Object.fromEntries(Object.entries(PARTS).map(([k, p]) => [
 function applyHit(ent, part, base, pierce = false) {
   let dmg = base * PARTS[part].mult * rand(.85, 1.15), blocked = false;
   const pen = pierce === true ? 1 : clamp(+pierce || 0, 0, 1);   // 1 = lâmina, passa direto pelo colete
-  if (pen < 1 && (part === 'thorax' || part === 'abdomen') && ent.armor > 0) {
+  if (ent.gear) { const g = gearHit(ent, part, base, pen); dmg *= g.keep; blocked = g.blocked; }     // jogador: peças compradas
+  else if (pen < 1 && (part === 'thorax' || part === 'abdomen') && ent.armor > 0) {
     ent.armor = Math.max(0, ent.armor - base * .75); dmg *= .4 + .6 * pen; blocked = Math.random() >= pen;
   }
   const b = ent.body[part];
@@ -3711,6 +3950,7 @@ const torchOn = t => !!t.torch && !WEAPONS[t.weapon]?.melee;
 const laserOn = t => !!t.laser && !WEAPONS[t.weapon]?.melee;
 const player = {};
 function resetPlayer() {
+  leanLock = 0;
   Object.assign(player, {
     pos: new THREE.Vector3(playerStart.x, 0, playerStart.z), vel: new THREE.Vector3(),
     yaw: 0, pitch: 0, aimX: 0, aimY: 0, crouching: false, prone: false, y: 0, vy: 0, air: false, sprintLock: 0, eye: 1.52, lean: 0, laser: true, torch: false, shotAt: -9, shake: 0, dead: 0, runPose: 0, sprinting: false,
@@ -3724,6 +3964,7 @@ function resetPlayer() {
   player.slot = 1; player.weapon = player.loadout[1];
   Object.assign(player, player.guns[player.weapon]);
   setViewWeapon(player.weapon);
+  fitGear();
 }
 function selectSlot(n) {
   const id = player.loadout?.[n];
@@ -3903,6 +4144,7 @@ function playerShoot() {
   player.kick = Math.min(RECOIL.kickMax, player.kick + RECOIL.kickAdd * w.recoil);
   player.pump = w.pump ? .6 : 0;
   muzzle.visible = true; muzzle.rotation.z = rand(0, 6); muzzleTime = w.quiet ? .018 : .035;
+  ejectCasing(w);
   shotSound(null, w.quiet ? 'quiet' : w.sound);
   makeNoise(player.pos, w.quiet ? 7 : 32);
 }
@@ -3938,9 +4180,12 @@ function damagePlayer(part, dmg, from, pierce) {
   const cause = applyHit(player, part, dmg, pierce);
   player.pain = Math.min(100, player.pain + HURT.pain);
   flash = HURT.flash; player.shake = HURT.shake;
-  const el = document.createElement('div'); el.className = 'dir';
-  $('dirs').appendChild(el);
-  hitDirs.push({ el, x: from.x, z: from.z, life: HURT.arrow });
+  if (opt?.damageDir !== false) {
+    const el = document.createElement('div'); el.className = 'dir';
+    $('dirs').appendChild(el);
+    hitDirs.push({ el, x: from.x, z: from.z, life: HURT.arrow });
+  }
+  smudge();
   noise(.12, 300, .7);
   if (player.action && player.action.name !== 'reload') cancelAction('Tratamento interrompido');
   player.recoil += .03 * HURT.punch; player.yaw += gauss() * .03 * HURT.punch;
@@ -3950,7 +4195,7 @@ function die(cause) {
   if (!player.alive) return;
   player.alive = false;
   if (cause === 'Perda de sangue') voice('death');
-  startDeath();
+  startDeath(); statDeath();
   if (net) netDeath(); else modeDeath(cause);
 }
 
@@ -3973,7 +4218,7 @@ function updatePlayer(dt) {
   const canSprint = !p.exhausted && !(legs === 2 && hurting());
   const sprint = (keys.ShiftLeft || pad.sprint) && fwd > .5 && canSprint && !p.aiming;
   if (sprint) { p.crouching = p.prone = false; if (p.action && p.action.name !== 'reload') cancelAction('Tratamento interrompido'); }
-  p.stamina = clamp(p.stamina + dt * (sprint ? -TIRED.drain : air ? 0 : p.crouching || p.prone || !moving ? TIRED.rest : TIRED.walk), 0, 100);
+  p.stamina = clamp(p.stamina + dt * (sprint ? -TIRED.drain * (1 + 2 * gearWeight()) : air ? 0 : p.crouching || p.prone || !moving ? TIRED.rest : TIRED.walk), 0, 100);
 
   let speed = p.prone ? MOVE.prone : p.crouching ? MOVE.crouch : sprint ? MOVE.sprint : MOVE.walk;
   if (keys.AltLeft) speed = Math.min(speed, MOVE.silent);
@@ -3982,6 +4227,7 @@ function updatePlayer(dt) {
   if (legs) speed *= hurting() ? (legs === 2 ? .55 : .78) : .92;
   if (p.blood < 40) speed *= .8;
   if (fwd < 0) speed *= .85;
+  speed *= 1 - gearWeight();                                  // proteção pesada deixa mais lento
 
   const len = Math.max(1, Math.hypot(fwd, side)), f = fwd / len, s = side / len;   // analógico: meio curso anda devagar
   const tx = (-Math.sin(p.yaw) * f + Math.cos(p.yaw) * s) * speed;
@@ -4013,7 +4259,7 @@ function updatePlayer(dt) {
   }
 
   p.eye = damp(p.eye, p.prone ? .36 : p.crouching ? 1.05 : 1.52, p.prone ? 8 : 12, dt);
-  let lean = sprint || p.prone ? 0 : clamp((keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0) + pad.lean, -1, 1) * .42;
+  let lean = sprint || p.prone ? 0 : clamp(leanAxis() + pad.lean, -1, 1) * .42;
   if (lean) {                                      // não inclinar para dentro da parede
     const d = new THREE.Vector3(Math.cos(p.yaw) * Math.sign(lean), 0, -Math.sin(p.yaw) * Math.sign(lean));
     const room = rayWorld(new THREE.Vector3(p.pos.x, p.eye + p.y, p.pos.z), d, 1).t - .15;
@@ -4583,7 +4829,7 @@ function throwNade() {
   if (!p.alive || p.nadeWait > 0 || state !== 'play') return;
   if (p.nades <= 0) return message('Sem granadas');
   if (p.action) cancelAction();
-  p.nades--; p.nadeWait = .9; p.swing = .32; p.swap = Math.max(p.swap, .35); p.shotAt = time - .5;
+  statThrow(); p.nades--; p.nadeWait = .9; p.swing = .32; p.swap = Math.max(p.swap, .35); p.shotAt = time - .5;
   const q = aimQuat(), dir = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
   let from = eyePos().add(new THREE.Vector3(.18, -.1, 0).applyQuaternion(q));
   const out = from.clone().addScaledVector(dir, .35);
@@ -4633,18 +4879,20 @@ function explode(pos, mine) {
   for (let i = 0; i < 9; i++) puff(center.clone().add(new THREE.Vector3(rand(-.5, .5), rand(0, .7), rand(-.5, .5))), new THREE.Color(.09, .085, .08), rand(.5, 1.1), rand(.7, 1.6), rand(1.2, 2.8), .75, false);
   burst(center, 0xffa020, 40); burst(center, 0x555048, 25);
   addFlash(center, 16); addFlash(center.clone().add(new THREE.Vector3(0, .6, 0)), 12);
-  bulletHole(new THREE.Vector3(pos.x, floorAt(pos.x, pos.z), pos.z), new THREE.Vector3(0, 1, 0)); holes[holes.length - 1]?.scale.setScalar(14);
+  bulletHole(new THREE.Vector3(pos.x, floorAt(pos.x, pos.z), pos.z), new THREE.Vector3(0, 1, 0))?.scale.setScalar(14);
   const s = spatial(center), muffled = s.clear ? 1 : .55;
   noise(.9, 190, 1.6 * s.vol * muffled, s.pan, 'lowpass', .8); noise(.25, 1500, .9 * s.vol * muffled, s.pan, 'lowpass', .5); noise(.07, 5000, .6 * s.vol * muffled, s.pan, 'highpass');
   const d = center.distanceTo(eyePos()), close = clamp(1 - d / BOOM.hear, 0, 1) * (s.clear ? 1 : .5);
   player.shake = Math.max(player.shake, 5 * close * BOOM.shake);
   if (close > .45) stun((close - .45) / .55);
   makeNoise(center, 45);
+  blasting = true;
   if (!net?.guest) for (const b of [...bots]) {            // inimigos: quem manda é o anfitrião
     if (!b.alive) continue;
     const dmg = blast(center, b);
     if (dmg > 4) damageBot(b, 'thorax', dmg, mine || !ally ? player : ally, false, .35);
   }
+  blasting = false;
   const hurtsMe = mine || !net || net.mode === 'pvp';       // no cooperativo, a do parceiro não machuca
   const own = hurtsMe ? blast(center, player) : 0;
   if (own > 4) {
@@ -4666,7 +4914,7 @@ function stun(power) {                              // zumbido, som abafado e vi
   const t = actx.currentTime, dur = lerp(BOOM.ringMin, BOOM.ringMax, power);
   const osc = actx.createOscillator(), g = actx.createGain();
   osc.frequency.value = 3900; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(Math.max(.002, .07 * power * SND.master), t + .08); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  osc.connect(g).connect(actx.destination); osc.start(t); osc.stop(t + dur + .1);
+  osc.connect(g).connect(userGain || actx.destination); osc.start(t); osc.stop(t + dur + .1);
   muffler.frequency.cancelScheduledValues(t); muffler.frequency.setValueAtTime(lerp(4000, BOOM.muffle, power), t); muffler.frequency.exponentialRampToValueAtTime(20000, t + dur);
 }
 
@@ -4756,7 +5004,7 @@ function playLine(id, pos = null, boost = 1) {
   if (!buf) return;
   let vol = 1.1 * boost, pan = 0, cut = 16000;
   if (pos) { const s = spatial(pos); vol *= s.vol * 1.9; pan = s.pan; if (!s.clear) { cut = 900; vol *= .7; } }
-  vol *= SND.master;
+  vol *= SND.master * (opt?.voices ?? 1);
   if (vol < .02) return;
   const src = actx.createBufferSource(), g = actx.createGain(), lp = actx.createBiquadFilter(), p = actx.createStereoPanner();
   src.buffer = buf; g.gain.value = Math.min(vol, 3); lp.type = 'lowpass'; lp.frequency.value = cut; p.pan.value = clamp(pan, -1, 1);
@@ -4966,6 +5214,7 @@ function opResult(base, arrests, found) {                  // cada jogador soma 
   if (!player.shots) lines.push(['Nenhum disparo', 250]);
   const total = lines.reduce((n, [, v]) => n + v, 0), before = rankOf(career.xp);
   career.xp += total; career.missions++; career.best = Math.max(career.best, total); saveCareer();
+  statOp(lines);
   const after = rankOf(career.xp);
   const unlock = SKINS.find(s => s[2] > before && s[2] <= after);
   earn(Math.round(total / 2));
@@ -5122,7 +5371,7 @@ function toggleDrone() {
   Object.assign(drone, { on: true, battery: DRONE_SEC, vy: 0, yaw: player.yaw + player.aimX, pitch: 0 });
   drone.pos.set(player.pos.x, player.y + 1.1, player.pos.z);
   player.trigger = false; player.aiming = false;
-  document.body.classList.add('drone'); playLine('cop_drone'); subtitle('VOCÊ', OP_VOICES.cop_drone.t);
+  document.body.classList.add('drone'); statDrone(); playLine('cop_drone'); subtitle('VOCÊ', OP_VOICES.cop_drone.t);
 }
 function recallDrone(quiet = false) {
   if (!drone.on) return;
@@ -5198,7 +5447,7 @@ function flashbang(pos) {
   const eye = eyePos(), d = c.distanceTo(eye);
   if (d < 13 && visible(c, eye)) {
     const facing = Math.max(0, aimDir().dot(c.clone().sub(eye).normalize())), power = clamp(1 - d / 13, 0, 1) * (.35 + .65 * facing);
-    whiteout = Math.max(whiteout, power * 1.5); stun(clamp(power * 1.1, 0, 1));
+    const shield = flashShield(); whiteout = Math.max(whiteout, power * 1.5 * shield); stun(clamp(power * 1.1 * shield, 0, 1));
   }
   for (const b of bots) {
     if (!b.alive || !b.op || b.op.state === 'cuffed') continue;
@@ -5208,22 +5457,6 @@ function flashbang(pos) {
   makeNoise(c, 40);
 }
 /* ---------- carreira ---------- */
-function renderCareer() {
-  const r = rankOf(career.xp), next = RANKS[r + 1];
-  const bar = next ? Math.round((career.xp - RANKS[r][1]) / (next[1] - RANKS[r][1]) * 100) : 100;
-  $('sub').textContent = `${RANKS[r][0]} · ${career.xp} XP${next ? ` · próxima patente (${next[0]}) em ${next[1] - career.xp} XP` : ' · patente máxima'}`;
-  $('careerBody').innerHTML = `<div class="xpbar"><i style="width:${bar}%"></i></div>
-    <p>Missões cumpridas: <b>${career.missions}</b> · Falhas: <b>${career.fails}</b> · Prisões: <b>${career.arrests}</b> · Provas: <b>${career.evidence}</b> · Melhor operação: <b>${career.best} XP</b></p>
-    <p>Granadas de luz por operação: <b>${flashCount()}</b></p><h3>UNIFORMES</h3>` + SKINS.map(([id, name, need, hex]) => {
-    const open = need <= r, on = career.skin === id;
-    return `<div class="item${on ? ' on' : ''}"><div><b><i class="sw" style="background:#${hex.toString(16).padStart(6, '0')}"></i>${name}</b><small>${open ? 'Liberado' : 'Patente: ' + RANKS[need][0]}</small></div>
-      <button type="button" data-skin="${id}" class="${open ? '' : 'poor'}">${on ? 'EM USO' : open ? 'USAR' : 'BLOQUEADO'}</button></div>`;
-  }).join('');
-}
-$('careerBody').addEventListener('click', e => {
-  const id = e.target.closest('[data-skin]')?.dataset.skin, skin = SKINS.find(s => s[0] === id);
-  if (skin && skin[2] <= rankOf(career.xp)) { setSkin(id); renderCareer(); click(1800, .2); }
-});
 
 const MODES = {
   op:      { off: true, name: 'Operação policial', desc: 'Entre, renda os suspeitos, proteja os civis e busque provas. Sem checkpoint.' },
@@ -5531,7 +5764,7 @@ function investigate(b, pos) {
 }
 
 function showHit(kill) {
-  hitmark = .18; $('hitmark').style.color = kill ? '#ff3b2f' : '#fff';
+  hitmark = opt?.hitmark === false ? 0 : .18; $('hitmark').style.color = kill ? '#ff3b2f' : '#fff';
   click(kill ? 1200 : 4200, .25);
 }
 function damageBot(b, part, dmg, by = player, melee = false, pen = 0) {
@@ -5540,6 +5773,7 @@ function damageBot(b, part, dmg, by = player, melee = false, pen = 0) {
   if (b.team === 'blue' && by === player) return message('Cuidado: é do seu time');
   const stealth = melee && !b.sees && !b.zombie;               // pego distraído
   const cause = applyHit(b, part, stealth ? 600 : dmg, melee || pen);
+  b.hitPart = part; b.hitTool = by === player ? (blasting ? 'nade' : player.weapon) : null;
   b.quietDeath = part === 'head' || stealth;   // morte na hora: sem grito
   if (by === player) showHit(cause);
   b.hitBy = by; b.bounty = stealth && cause ? 350 : part === 'head' ? 300 : 200;
@@ -5554,9 +5788,10 @@ function killBot(b, from = player.pos, note = '') {
   fallBot(b, from);
   const left = bots.filter(x => x.alive).length;
   let text = note || (left ? 'Inimigo abatido' : 'Área limpa');
-  if (b.hitBy && b.hitBy === player && game.mode !== 'op') { text += `  +$${earn(b.bounty)}`; message(text); }
-  else if (b.hitBy && b.hitBy === ally) { netSend({ t: 'reward', v: b.bounty }); message(text); }
-  else if (game.mode === 'clear') message(text);
+  if (b.hitBy === player && !(game.mode === 'op' && game.over)) statKill(b);
+  if (b.hitBy && b.hitBy === player && game.mode !== 'op') { text += `  +$${earn(b.bounty)}`; killMsg(text); }
+  else if (b.hitBy && b.hitBy === ally) { netSend({ t: 'reward', v: b.bounty, h: b.hitPart === 'head' ? 1 : 0 }); killMsg(text); }
+  else if (game.mode === 'clear') killMsg(text);
   if (game.mode !== 'clear' && !net) modeKill(b);
   else if (b.op) { if (!net?.guest) opKill(b); }
   else if (!left) endGame(true);
@@ -5765,14 +6000,15 @@ let god = false, useLock = true;
 const sensEl = $('sens');
 addEventListener('keydown', e => {
   if (state !== 'play') {
-    if (e.code === 'Escape' && ['maps', 'mp', 'options', 'controls', 'confirm', 'shop', 'op', 'career'].includes(screenName)) showScreen(home);
+    if (e.code === 'Escape' && ['maps', 'mp', 'options', 'controls', 'confirm', 'shop', 'op', 'career', 'gear', 'contracts'].includes(screenName)) showScreen(home);
     return;
   }
   e.preventDefault();
   if (e.code === 'Escape' && !document.pointerLockElement) { setState('pause'); showScreen('pause'); return; }
   keys[e.code] = true;
   if (e.repeat) return;
-  if (e.code === 'KeyC') toggleCrouch();
+  if (e.code === 'KeyC') crouchKey(true);
+  leanKey(e.code);
   if (e.code === 'KeyZ') toggleProne();
   if (e.code === 'Space') jump();
   if (e.code === 'KeyR') reload();
@@ -5791,7 +6027,7 @@ addEventListener('keydown', e => {
   const med = { Digit4: 'bandage', Digit5: 'tourniquet', Digit6: 'medkit', Digit7: 'painkiller' }[e.code];
   if (med) useMed(med);
 });
-addEventListener('keyup', e => { keys[e.code] = false; if (state === 'play') e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.code] = false; if (state === 'play') { e.preventDefault(); if (e.code === 'KeyC') crouchKey(false); } });
 function toggleTorch() {
   player.torch = !player.torch; click(1700, .3); message(player.torch ? 'Lanterna ligada: eles vão te ver' : 'Lanterna desligada');
 }
@@ -5802,7 +6038,7 @@ addEventListener('mousedown', e => {
   if (state !== 'play' || mobile) return;           // no celular o toque tem controles próprios
   if (useLock && !document.pointerLockElement) return lock();     // recaptura o mouse
   if (e.button === 0) player.trigger = true;
-  if (e.button === 2) player.aiming = true;
+  if (e.button === 2) player.aiming = opt.adsMode === 'toggle' ? !player.aiming : true;
 });
 addEventListener('wheel', e => {                  // roda do mouse troca de arma
   if (state === 'play' && !mobile && e.deltaY && player.swap < .2) selectSlot((player.slot - 1 + Math.sign(e.deltaY) + 3) % 3 + 1);
@@ -5810,17 +6046,14 @@ addEventListener('wheel', e => {                  // roda do mouse troca de arma
 addEventListener('mouseup', e => {
   if (mobile) return;
   if (e.button === 0) player.trigger = false;
-  if (e.button === 2) player.aiming = false;
+  if (e.button === 2 && opt.adsMode !== 'toggle') player.aiming = false;
 });
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousemove', e => {
   if (state !== 'play' || !document.pointerLockElement) return;
-  if (drone.on) { drone.yaw -= clamp(e.movementX, -300, 300) * .0022 * sensEl.value; drone.pitch = clamp(drone.pitch - clamp(e.movementY, -300, 300) * .0022 * sensEl.value, -1.25, 1.25); return; }
-  const s = .0022 * sensEl.value * lerp(1, ADSCFG.sens, player.ads);
-  pushSway(clamp(e.movementX, -300, 300), clamp(e.movementY, -300, 300));
-  player.aimX -= clamp(e.movementX, -300, 300) * s;
-  player.aimY -= clamp(e.movementY, -300, 300) * s;
-  limitAim();
+  const mx = clamp(e.movementX, -300, 300), my = clamp(e.movementY, -300, 300) * (opt.invertY ? -1 : 1);
+  if (drone.on) { drone.yaw -= mx * .0022 * sensEl.value; drone.pitch = clamp(drone.pitch - my * .0022 * sensEl.value, -1.25, 1.25); return; }
+  if (opt.smooth > 0) { lookBuf.x += mx; lookBuf.y += my; } else mouseLook(mx, my);
 });
 function releaseInput() { for (const k in keys) keys[k] = false; player.trigger = player.aiming = false; touchReset(); }
 addEventListener('blur', releaseInput);
@@ -5859,8 +6092,9 @@ function touchReset() {
   for (const el of touchButtons) el.classList.remove('on', 'held');
 }
 function look(dx, dy) {
+  if (opt.invertY) dy = -dy;
   if (drone.on) { const k = 3.6 / innerWidth * sensEl.value; drone.yaw -= dx * k; drone.pitch = clamp(drone.pitch - dy * k * .85, -1.25, 1.25); return; }
-  const s = 3.6 / innerWidth * sensEl.value * lerp(1, ADSCFG.sens * .85, player.ads);
+  const s = 3.6 / innerWidth * sensEl.value * lerp(1, ADSCFG.sens * .85 * (opt.adsSens ?? 1), player.ads);
   pushSway(dx, dy);
   player.aimX -= dx * s; player.aimY -= dy * s * .85;
   limitAim();
@@ -5967,7 +6201,7 @@ function clearMission() {
   if (fakeDoor) { fakeDoor.used = false; fakeDoor.open = 0; fakeDoor.hinge.rotation.y = 0; fakeDoor.sign.material.color.setRGB(2.4, 2.6, 2.2); }
   modeStuff.clear(); game = { mode: 'clear' }; recallDrone(true); drone.cool = 0;
   laserDot.visible = laserBeam.visible = muzzle.visible = false;
-  removeAvatar();
+  removeAvatar(); $('smudge').textContent = '';
   muzzleTime = 0; flash = 0;
   for (const id of ['flash', 'vignette', 'dim']) $(id).style.opacity = 0;
 }
@@ -6014,7 +6248,7 @@ function showEnd({ win, cause }) {
   const kills = bots.filter(b => !b.alive).length;
   const acc = player.shots ? Math.round(player.hits / player.shots * 100) : 0;
   endTimer.t = Infinity;   /* o fim acontece uma vez só */
-  setState('over'); hideStatic();
+  setState('over'); hideStatic(); statEnd(!!win);
   if (win && game.mode !== 'op') earn(500);                                 // bônus de vitória
   TITLES.end = [win ? 'MISSÃO CUMPRIDA' : 'VOCÊ MORREU', (win ? '' : `Causa: ${cause}\n`) +
     `Abates: ${kills}/${bots.length}  •  Precisão: ${acc}%  •  Tempo: ${elapsed.toFixed(0)} s`];
@@ -6037,7 +6271,7 @@ function showEnd({ win, cause }) {
 }
 
 /* ===================== MULTIPLAYER (conexão direta via WebRTC) ===================== */
-const NET_VERSION = 13, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
+const NET_VERSION = 14, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
 const PAUSE_SOLO = 'A missão está parada.';
 /* tudo o que vem do outro jogador é conferido antes de usar */
 const num = (v, min = -1000, max = 1000) => Number.isFinite(v) ? clamp(v, min, max) : 0;
@@ -6199,6 +6433,7 @@ function updateAlly(dt) {
   a.model.body.position.set(0, .17 * a.lie, 1.35 * a.lie);
   a.model.root.position.y = a.y;
   a.model.root.updateMatrixWorld(true);
+  if (a.tag) a.tag.visible = opt?.allyTag !== false && a.alive;
   const quietStep = !a.crouching && Math.hypot(a.vel.x, a.vel.z) > 3;      // passos do parceiro
   if (quietStep && (net.stepT -= dt) <= 0) {
     net.stepT = .4; noise(.09, 400, .5 * spatial(a.pos).vol, spatial(a.pos).pan); makeNoise(a.pos, 8);
@@ -6349,7 +6584,7 @@ function onMessage(m) {
     ally.deadT = performance.now(); ally.model.flash.visible = false;
     if (ally.tag) ally.tag.visible = false;
     fallBot(ally, player.pos);
-    if (net.mode === 'pvp') { showHit(true); message(`Adversário abatido  +$${earn(300)}`); if (!net.guest) addKill(0); }
+    if (net.mode === 'pvp') { showHit(true); message(`Adversário abatido  +$${earn(300)}`); statKill(null, player.weapon, false); if (!net.guest) addKill(0); }
     else if (net.mode === 'op') { message('Seu parceiro caiu'); if (!net.guest) opFail('Um policial caiu: a operação foi perdida'); }
     else message('Seu parceiro caiu');
   } else if (m.t === 'shot') {
@@ -6364,7 +6599,7 @@ function onMessage(m) {
     const b = bots[m.i];
     if (!net.guest && b?.alive && isPart(m.part)) damageBot(b, m.part, num(m.d, 0, 600), ally, !!m.m, num(m.p, 0, 1));
   } else if (m.t === 'reward' && net.guest) {
-    message(`Inimigo abatido  +$${earn(Math.round(num(m.v, 0, 400)))}`);
+    killMsg(`Inimigo abatido  +$${earn(Math.round(num(m.v, 0, 400)))}`); statKill(null, player.weapon, !!m.h);
   } else if (m.t === 'bots' && net.guest && Array.isArray(m.list)) {
     m.list.slice(0, bots.length).forEach((d, i) => {
       const b = bots[i];
@@ -6494,11 +6729,13 @@ const TITLES = {
   host: ['SUA SALA', 'No cooperativo, a dificuldade e o número de inimigos vêm das suas Opções.'],
   join: ['ENTRAR EM SALA', 'Digite o código que seu amigo mandou.'],
   pause: ['PAUSADO', 'A missão está parada.'],
-  options: ['OPÇÕES', 'Dificuldade e número de inimigos valem a partir da próxima missão.'],
+  options: ['CONFIGURAÇÕES', 'Tudo é salvo sozinho. Dificuldade e número de inimigos valem a partir da próxima missão.'],
   controls: ['CONTROLES', ''],
+  contracts: ['CONTRATOS', ''],
   shop: ['LOJA', ''],
+  gear: ['EQUIPAMENTO', ''],
   op: ['OPERAÇÃO POLICIAL', 'Mandado de busca à noite. Anuncie-se, renda os suspeitos, proteja os civis e procure provas.\nUm erro e a operação recomeça do zero, sem checkpoint.'],
-  career: ['CARREIRA', ''],
+  career: ['PERFIL', ''],
   exit: ['ATÉ A PRÓXIMA', 'O navegador não deixou o jogo fechar a aba.\nPressione Ctrl + W para fechá-la.']
 };
 let screenName = 'main', home = 'main', confirmYes = null;
@@ -6509,7 +6746,29 @@ function showScreen(name, text = TITLES[name]) {
   $('notice').textContent = '';
   for (const el of document.querySelectorAll('.screen')) el.hidden = el.id !== 's-' + name;
   $('menu').classList.toggle('black', name === 'exit');
+  syncTabs();
 }
+const TAB_OF = { main: 'play', maps: 'play', mp: 'play', host: 'play', join: 'play', op: 'play', tut: 'play', shop: 'store', gear: 'gear', contracts: 'con', career: 'prof', options: 'cfg', controls: 'cfg' };
+function syncTabs() {
+  const tab = TAB_OF[screenName], on = !!tab && home === 'main' && state === 'menu';
+  $('topbar').hidden = !on; $('menu').classList.toggle('tabbed', on);
+  $('menu').classList.toggle('wide', ['gear', 'shop', 'contracts', 'career', 'options', 'controls'].includes(screenName));
+  if (on && screenName === 'main' && metaReady) homePanel(); else $('hoverInfo').classList.remove('show');
+  if (!on) return;
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === tab);
+  const cur = document.querySelector(`#tabs button[data-tab="${tab}"]`);
+  $('tabLine').style.left = cur.offsetLeft + 10 + 'px'; $('tabLine').style.width = cur.offsetWidth - 20 + 'px';
+  const r = rankOf(career.xp), next = RANKS[r + 1];
+  $('statMoney').textContent = '$' + wallet.money; $('statRank').textContent = r + 1;
+  $('statXp').firstElementChild.style.width = (next ? Math.round((career.xp - RANKS[r][1]) / (next[1] - RANKS[r][1]) * 100) : 100) + '%';
+}
+$('menu').addEventListener('pointerover', e => {
+  const b = e.target.closest?.('[data-info]'), box = $('hoverInfo');
+  if (b) { box.firstElementChild.textContent = b.textContent; box.lastElementChild.textContent = b.dataset.info; box.classList.add('show'); } else idlePanel();
+});
+function idlePanel() { if (screenName === 'main' && !$('topbar').hidden) homePanel(); else $('hoverInfo').classList.remove('show'); }
+$('menu').addEventListener('pointerleave', idlePanel);
+$('menu').addEventListener('pointermove', e => { $('menu').style.setProperty('--mx', e.clientX + 'px'); $('menu').style.setProperty('--my', e.clientY + 'px'); });
 function ask(title, text, yes) { confirmYes = yes; showScreen('confirm', [title, text]); }
 function toMenu() {
   leaveNet();
@@ -6527,35 +6786,593 @@ function quitGame() {
   window.close();                          // alguns navegadores bloqueiam
   setTimeout(() => showScreen('exit'), 300);
 }
+/* ===================== PERFIL, CONTRATOS, COSMÉTICOS, CLASSES E CONFIGURAÇÕES ===================== */
+const readJSON = key => { try { return JSON.parse(store.get(key)) || {}; } catch { return {}; } };
+const count = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+const plainObj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const hexCss = n => '#' + n.toString(16).padStart(6, '0');
+
+/* ---------- estatísticas (a semana começa na segunda) ---------- */
+function weekStart() { const n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
+const weekKey = () => { const d = weekStart(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const newWeek = () => ({ id: weekKey(), kills: 0, deaths: 0, wins: 0, matches: 0, ops: 0 });
+const STAT_KEYS = ['kills', 'deaths', 'wins', 'matches', 'heads', 'shots', 'hits', 'nades', 'drones', 'ops', 'silent', 'hostages'];
+const prof = (() => {
+  const s = readJSON('cqb.perfil'), p = {};
+  for (const k of STAT_KEYS) p[k] = count(s[k]);
+  p.weapons = {};
+  for (const id in WEAPONS) { const w = s.weapons?.[id]; if (w) p.weapons[id] = { kills: count(w.kills), heads: count(w.heads) }; }
+  p.week = newWeek();
+  if (s.week?.id === p.week.id) for (const k of ['kills', 'deaths', 'wins', 'matches', 'ops']) p.week[k] = count(s.week[k]);
+  p.claimed = plainObj(s.claimed); p.unlocked = plainObj(s.unlocked); p.seen = plainObj(s.seen);
+  p.classes = Array.isArray(s.classes) ? s.classes : null;
+  p.cls = count(s.cls);
+  return p;
+})();
+const saveProf = () => store.set('cqb.perfil', JSON.stringify(prof));
+function rollWeek() { if (prof.week.id !== weekKey()) prof.week = newWeek(); }
+function weekLeft() { const end = weekStart(); end.setDate(end.getDate() + 7); const h = Math.max(0, Math.ceil((end - Date.now()) / 36e5)); return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h`; }
+const ratio = (k, d) => (k / Math.max(1, d)).toFixed(2);
+
+/* ---------- cosméticos: [id, nome, cor, preço na loja (null = só por contrato)] ---------- */
+const GLOVES = [
+  ['preto', 'Pretas', 0x3a3d40, 0], ['coiote', 'Coiote', 0x9c8057, 600], ['verde', 'Verde oliva', 0x5c673f, 600], ['neve', 'Neve', 0xc8ccd0, 900],
+  ['carmim', 'Carmim', 0x8c2b24, null], ['mato', 'Mato fechado', 0x465233, null], ['marinha', 'Azul marinho', 0x2f3f6c, null], ['ouro', 'Douradas', 0xd6ae45, null]
+];
+const FINISHES = [
+  ['padrao', 'Original', null, 0], ['preto', 'Preto fosco', 0x161719, null], ['areia', 'Areia', 0xc4a877, null], ['oliva', 'Verde oliva', 0x5d693a, null],
+  ['urbano', 'Cinza urbano', 0x9ba2a9, 800], ['cobalto', 'Cobalto', 0x2e4e8e, 900], ['carmim', 'Carmim', 0x932d24, 1200], ['ouro', 'Dourado', 0xe2b242, null]
+];
+const gloveOf = id => GLOVES.find(g => g[0] === id) || GLOVES[0];
+const finishOf = id => FINISHES.find(f => f[0] === id) || FINISHES[0];
+const hasGlove = id => id === 'preto' || !!prof.unlocked['g:' + id];
+const hasFinish = (w, id) => id === 'padrao' || !!(prof.unlocked['f:*:' + id] || prof.unlocked['f:' + w + ':' + id]);
+
+/* ---------- contratos: avançam sozinhos e entregam o prêmio na hora ---------- */
+const killsWith = id => prof.weapons[id]?.kills || 0;
+const cash = v => ({ cash: v }), paint = (on, finish) => ({ finish, on }), hands = glove => ({ glove });
+const gunContract = (id, name, list, third) => ({ id, name, unit: 'eliminações', targets: [10, 25, 50, 90, 140, 200], now: () => list.reduce((n, w) => n + killsWith(w), 0),
+  rewards: [cash(300), paint(list, 'preto'), third || cash(500), paint(list, 'areia'), paint(list, 'oliva'), paint(list, 'ouro')] });
+const moneyLine = () => [cash(400), cash(500), cash(700), cash(900), cash(1200), cash(2000)];
+const CONTRACTS = [
+  gunContract('ak', 'AK-47', ['ak']), gunContract('mp5sd', 'MP5 SD', ['mp5sd']), gunContract('shotgun', 'ESCOPETA', ['shotgun']),
+  gunContract('pistol', 'PISTOLA', ['pistol']), gunContract('revolver', 'REVÓLVER', ['revolver']), gunContract('melee', 'LÂMINAS', ['knife', 'hatchet'], hands('carmim')),
+  { id: 'head', name: 'CABEÇA', unit: 'tiros na cabeça', targets: [5, 15, 30, 60, 100, 150], now: () => prof.heads, rewards: [cash(300), cash(400), hands('mato'), cash(600), cash(900), cash(1500)] },
+  { id: 'ops', name: 'OPERAÇÕES', unit: 'operações cumpridas', one: 'operação cumprida', targets: [1, 3, 6, 10, 15, 25], now: () => career.missions, rewards: [cash(400), cash(600), hands('marinha'), cash(900), cash(1200), cash(2000)] },
+  { id: 'arrest', name: 'PRISÕES', unit: 'suspeitos algemados', targets: [3, 8, 15, 25, 40, 60], now: () => career.arrests, rewards: [cash(200), cash(300), cash(500), cash(600), cash(800), hands('ouro')] },
+  { id: 'hostage', name: 'REFÉNS', unit: 'reféns resgatados', one: 'refém resgatado', targets: [1, 3, 5, 8, 12, 16], now: () => prof.hostages, rewards: moneyLine() },
+  { id: 'silent', name: 'SEM UM TIRO', unit: 'operações sem disparar', one: 'operação sem disparar', targets: [1, 2, 4, 6, 9, 12], now: () => prof.silent, rewards: moneyLine() }
+];
+const rewardName = r => r.cash ? `$${r.cash}` : r.glove ? `Luvas ${gloveOf(r.glove)[1]}` : `Acabamento ${finishOf(r.finish)[1]}`;
+const rewardColor = r => r.cash ? '#4fae6a' : hexCss(r.glove ? gloveOf(r.glove)[2] : finishOf(r.finish)[2]);
+const rewardWhere = r => r.finish ? 'Para ' + r.on.map(w => WEAPONS[w].name).join(' e ') : r.glove ? 'Para as suas mãos' : 'Dinheiro para a loja';
+const REWARD_ICON = {
+  cash: '<svg viewBox="0 0 64 48"><rect x="4" y="9" width="56" height="30" rx="3"/><circle cx="32" cy="24" r="9" fill="#0d1210"/><path d="M32 17v14M28 21h7a2 2 0 010 4h-6a2 2 0 000 4h7" fill="none" stroke="#cfeed6" stroke-width="2"/></svg>',
+  glove: '<svg viewBox="0 0 64 48"><path d="M20 46V26l-8-9c-2-3 2-6 5-3l7 6V6c0-4 6-4 6 0v11V4c0-4 6-4 6 0v13V6c0-4 6-4 6 0v14l1-8c1-4 7-3 6 1l-3 20-6 13z"/></svg>',
+  finish: '<svg viewBox="0 0 64 48"><path d="M2 20h30v-4h6v4h12v-3h3v3h9v5H47l-2 4h-9l3 13h-8l-5-12h-5l-4 8h-5l2-10-12 5z"/></svg>'
+};
+const rewardIcon = r => REWARD_ICON[r.cash ? 'cash' : r.glove ? 'glove' : 'finish'];
+const goalText = (c, n) => `${n} ${n === 1 && c.one ? c.one : c.unit}`;
+const contractLevel = c => { const n = c.now(); return c.targets.filter(t => n >= t).length; };
+function claimContracts(quiet = false) {
+  let got = false;
+  for (const c of CONTRACTS) {
+    const lv = contractLevel(c), had = count(prof.claimed[c.id]);
+    for (let k = had; k < lv; k++) {
+      const r = c.rewards[k];
+      if (r.cash) { wallet.money += r.cash; if (state === 'play') earned += r.cash; }
+      else if (r.glove) prof.unlocked['g:' + r.glove] = 1;
+      else for (const w of r.on) prof.unlocked['f:' + w + ':' + r.finish] = 1;
+      if (!quiet) toast('CONTRATO ' + c.name, `Nível ${k + 1}: ${rewardName(r)}`);
+    }
+    if (lv > had) { prof.claimed[c.id] = lv; got = true; }
+  }
+  if (got) { saveWallet(); saveProf(); }
+}
+
+/* ---------- nível das armas e conquistas ---------- */
+const WEAPON_STEPS = [0, 10, 30, 60, 100, 160, 240];
+const weaponLevel = id => WEAPON_STEPS.filter(n => killsWith(id) >= n).length;
+const ACHIEVEMENTS = [
+  ['first', 'Primeiro contato', 'Sua primeira eliminação', () => prof.kills >= 1],
+  ['hundred', 'Cem abates', 'Chegar a 100 eliminações', () => prof.kills >= 100],
+  ['aim', 'Na mosca', '25 tiros na cabeça', () => prof.heads >= 25],
+  ['warrant', 'Mandado cumprido', 'Terminar uma operação policial', () => career.missions >= 1],
+  ['quiet', 'Sem um tiro', 'Terminar uma operação sem disparar', () => prof.silent >= 1],
+  ['talk', 'Negociador', 'Resgatar um refém', () => prof.hostages >= 1],
+  ['cuffs', 'Algemas gastas', 'Algemar 20 suspeitos', () => career.arrests >= 20],
+  ['detective', 'Detetive', 'Achar 25 provas', () => career.evidence >= 25],
+  ['arsenal', 'Arsenal completo', 'Ter todas as armas', () => Object.keys(WEAPONS).every(w => wallet.owned.includes(w))],
+  ['expert', 'Especialista', 'Levar uma arma ao nível 5', () => Object.keys(WEAPONS).some(w => weaponLevel(w) >= 5)],
+  ['signed', 'Contrato fechado', 'Completar um contrato inteiro', () => CONTRACTS.some(c => contractLevel(c) >= 6)],
+  ['armored', 'Blindado', 'Comprar o conjunto pesado completo', () => ['h3', 'v3', 'a2', 'l2'].every(id => prof.unlocked['p:' + id])],
+  ['captain', 'Alta patente', 'Chegar a Capitão na carreira', () => rankOf(career.xp) >= 6]
+];
+function checkAchievements(quiet = false) {
+  let got = false;
+  for (const [id, name, , test] of ACHIEVEMENTS) if (!prof.seen[id] && test()) { prof.seen[id] = Date.now(); got = true; if (!quiet) toast('CONQUISTA', name); }
+  if (got) saveProf();
+}
+function toast(title, text) {
+  const box = $('toasts'), el = document.createElement('div');
+  el.className = 'toast'; el.append(document.createElement('b'), document.createElement('span'));
+  el.firstChild.textContent = title; el.lastChild.textContent = text;
+  box.appendChild(el); setTimeout(() => el.remove(), 4600);
+  while (box.children.length > 4) box.firstChild.remove();
+}
+
+/* ---------- o que o jogo registra ---------- */
+var blasting = false;                                  // verdadeiro enquanto uma granada distribui dano
+const counts = () => !(inRange() && !net);             // o estande não conta
+function afterStats() { saveProf(); claimContracts(); checkAchievements(); }
+function statKill(b, weaponId, head) {
+  if (!counts()) return;
+  const w = weaponId || b?.hitTool || player.weapon, isHead = head ?? b?.hitPart === 'head';
+  rollWeek(); prof.kills++; prof.week.kills++; if (isHead) prof.heads++;
+  if (WEAPONS[w]) { const e = prof.weapons[w] ||= { kills: 0, heads: 0 }; e.kills++; if (isHead) e.heads++; }
+  afterStats();
+}
+function statDeath() { if (!counts()) return; rollWeek(); prof.deaths++; prof.week.deaths++; afterStats(); }
+function statEnd(win) {
+  if (!counts()) return;
+  rollWeek(); prof.matches++; prof.week.matches++; if (win) { prof.wins++; prof.week.wins++; }
+  prof.shots += player.shots; prof.hits += player.hits; afterStats();
+}
+function statOp(lines) {
+  rollWeek(); prof.ops++; prof.week.ops++; if (!player.shots) prof.silent++;
+  prof.hostages += lines.filter(l => l[0] === 'Refém resgatado').length; afterStats();
+}
+function statThrow() { prof.nades++; saveProf(); }
+function statDrone() { prof.drones++; saveProf(); }
+function killMsg(text) { if (opt?.killFeed !== false) message(text); }
+
+/* ---------- acabamentos das armas e luvas ---------- */
+const finishBase = new WeakMap(), finishCache = new Map();
+const isHand = m => m === sleeveMat || m === gloveMat || m === cuffMat;
+function finishMat(base, f) {
+  if (f === 'padrao') return base;
+  const key = base.uuid + ':' + f;
+  let m = finishCache.get(key);
+  if (!m) {
+    m = base.clone();
+    const shade = clamp(.72 + (.21 * base.color.r + .72 * base.color.g + .07 * base.color.b) * .6, .72, 1.25);   // peças claras e escuras continuam diferentes
+    m.map = null; m.color.setHex(finishOf(f)[2]).multiplyScalar(shade);
+    if (m.specular) { if (f === 'ouro') { m.specular.setHex(0xffe29a); m.shininess = 95; } else { m.specular.setHex(0x2a2a2a); m.shininess = 22; } }
+    finishCache.set(key, m); finishBase.set(m, base);
+  }
+  return m;
+}
+function paintGun(root, f) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const base = finishBase.get(o.material) || o.material;
+    if (!base.color || base.isMeshBasicMaterial || isHand(base)) return;
+    o.material = finishMat(base, f);
+  });
+}
+function finishFor(id) { const f = activeClass().finish[id]; return f && hasFinish(id, f) ? f : 'padrao'; }
+function applyFinish(id) {
+  const model = models[id];
+  if (!model) return;
+  paintGun(model.body, finishFor(id)); if (model.mag) paintGun(model.mag, finishFor(id));
+}
+function applyGlove(id) { const g = gloveOf(id); gloveMat.color.setHex(g[2]); cuffMat.color.setHex(g[2]).multiplyScalar(.52); }
+
+/* ---------- proteção estilo RPG: capacete, colete, braços e pernas ---------- */
+const GEAR_SLOTS = [['head', 'CAPACETE'], ['vest', 'COLETE'], ['arms', 'BRAÇOS'], ['legs', 'PERNAS']];
+const PART_SLOT = { head: 'head', thorax: 'vest', abdomen: 'vest', larm: 'arms', rarm: 'arms', lleg: 'legs', rleg: 'legs' };
+const TIER_COLOR = ['#6b7279', '#5aa9ff', '#b57bff', '#ffbe3d'];              // nada, leve, balístico, pesado
+const TIER_NAME = ['', 'LEVE', 'BALÍSTICO', 'PESADO'];
+/* keep = quanto do dano ainda passa; dur = resistência; weight = perda de velocidade */
+const GEAR = {
+  h1: { slot: 'head', tier: 1, name: 'Capacete leve', price: 600, keep: .45, dur: .55, weight: .01, desc: 'Às vezes salva de um tiro na cabeça.' },
+  h2: { slot: 'head', tier: 2, name: 'Capacete balístico', price: 1500, keep: .32, dur: .85, weight: .015, desc: 'Aguenta um tiro na cabeça com folga.' },
+  h3: { slot: 'head', tier: 3, name: 'Capacete com viseira', price: 3200, keep: .22, dur: 1.25, weight: .03, flash: .6, desc: 'Aguenta dois tiros na cabeça e a viseira corta 60% dos clarões.' },
+  v1: { slot: 'vest', tier: 1, name: 'Colete leve', price: 0, keep: .4, dur: 1, weight: 0, desc: 'O padrão: segura os primeiros tiros no tronco.' },
+  v2: { slot: 'vest', tier: 2, name: 'Colete balístico', price: 1200, keep: .32, dur: 1.5, weight: .035, desc: 'Absorve mais e dura bem mais.' },
+  v3: { slot: 'vest', tier: 3, name: 'Colete de placas', price: 3000, keep: .24, dur: 2.2, weight: .09, desc: 'Um tanque. E você sente o peso.' },
+  a1: { slot: 'arms', tier: 1, name: 'Cotoveleiras', price: 400, keep: .75, dur: .8, weight: 0, desc: 'Menos dano nos braços, a mira sofre menos.' },
+  a2: { slot: 'arms', tier: 2, name: 'Braçadeiras balísticas', price: 1100, keep: .55, dur: 1.2, weight: .015, desc: 'Braços bem protegidos.' },
+  l1: { slot: 'legs', tier: 1, name: 'Joelheiras', price: 400, keep: .75, dur: .8, weight: 0, desc: 'Menos dano nas pernas, você manca menos.' },
+  l2: { slot: 'legs', tier: 2, name: 'Caneleiras balísticas', price: 1100, keep: .55, dur: 1.2, weight: .035, desc: 'Pernas bem protegidas, inclusive de estilhaço.' }
+};
+const hasGear = id => id === 'v1' || !!prof.unlocked['p:' + id];
+const protectionOf = item => item ? Math.round((1 - item.keep) * 100) : 0;
+const hitsOf = item => Math.ceil(100 / (33 * .75 / item.dur));                // impactos até quebrar, no Operador
+const gearLine = item => `Bloqueia ${protectionOf(item)}% · aguenta ~${hitsOf(item)} impactos · ${item.weight ? '−' + Math.round(item.weight * 100) + '% de velocidade' : 'sem peso'}`;
+function cleanGear(saved) {
+  const out = {};
+  for (const [slot] of GEAR_SLOTS) {
+    const id = saved?.[slot];
+    out[slot] = id === '' ? '' : GEAR[id]?.slot === slot && hasGear(id) ? id : slot === 'vest' ? 'v1' : '';
+  }
+  return out;
+}
+function wearGear(slot, id) {
+  if (id && (GEAR[id]?.slot !== slot || !hasGear(id))) return false;
+  activeClass().gear[slot] = id; saveProf();
+  return true;
+}
+const classWeight = c => GEAR_SLOTS.reduce((n, [slot]) => n + (GEAR[c.gear[slot]]?.weight || 0), 0);
+/* veste o jogador no começo da vida; "Colete no começo (%)" dos ajustes ao vivo vale para todas as peças */
+function fitGear() {
+  if (!metaReady) return;
+  const c = activeClass().gear;
+  player.gear = {}; player.gearHp = {};
+  for (const [slot] of GEAR_SLOTS) { player.gear[slot] = GEAR[c[slot]] || null; player.gearHp[slot] = player.gear[slot] ? CFG.armor : 0; }
+  player.armor = player.gear.vest ? CFG.armor : 0;
+}
+const gearLeft = (ent, slot) => slot === 'vest' ? ent.armor : ent.gearHp[slot];
+/* um tiro bate na peça que cobre aquela parte do corpo; devolve quanto do dano passa e se evitou o ferimento aberto */
+function gearHit(ent, part, base, pen) {
+  const slot = PART_SLOT[part], item = ent.gear[slot];
+  if (!item || pen >= 1 || gearLeft(ent, slot) <= 0) return { keep: 1, blocked: false };
+  const left = Math.max(0, gearLeft(ent, slot) - base * .75 / item.dur);
+  if (slot === 'vest') ent.armor = left; else ent.gearHp[slot] = left;
+  if (left <= 0) { message(item.name + ' quebrou'); noise(.12, 1500, .45, 0, 'bandpass'); }
+  const solid = slot === 'vest' || slot === 'head';
+  return { keep: item.keep + (1 - item.keep) * pen, blocked: Math.random() >= (solid ? pen : item.keep + (1 - item.keep) * pen) };
+}
+const gearWeight = () => player.gear ? GEAR_SLOTS.reduce((n, [slot]) => n + (player.gear[slot]?.weight || 0), 0) : 0;
+const flashShield = () => player.gearHp?.head > 0 ? 1 - (player.gear.head?.flash || 0) : 1;
+function gearStroke(part) {                                  // contorno colorido na silhueta do HUD
+  const slot = PART_SLOT[part], item = player.gear?.[slot];
+  return item && gearLeft(player, slot) > 0 ? TIER_COLOR[item.tier] : '';
+}
+function gearChips() {
+  if (mobile || !player.gear) return [];
+  return GEAR_SLOTS.filter(([slot]) => slot !== 'vest' && player.gear[slot]).map(([slot, label]) => {
+    const left = Math.ceil(player.gearHp[slot]);
+    return [left > 0 ? `${label} ${left}%` : `${label} quebrado`, left > 0 ? 'g' + player.gear[slot].tier : 'warn'];
+  });
+}
+
+/* painel de proteção da aba EQUIPAMENTO: boneco colorido por nível e um espaço para cada peça */
+let armorPick = '';
+function armorPanel(c) {
+  const doll = Object.keys(PARTS).map(part => { const item = GEAR[c.gear[PART_SLOT[part]]]; return `<path d="${$('p-' + part).getAttribute('d')}" style="fill:${item ? TIER_COLOR[item.tier] : 'rgba(255,255,255,.1)'}"/>`; }).join('');
+  const rows = GEAR_SLOTS.map(([slot, label]) => {
+    const item = GEAR[c.gear[slot]];
+    const row = `<div class="aslot" style="--c:${TIER_COLOR[item ? item.tier : 0]}"><span>${label}${item ? ' · ' + TIER_NAME[item.tier] : ''}</span><b>${item ? item.name : 'Nada'}</b><small>${item ? gearLine(item) : 'Sem proteção, sem peso.'}</small><button type="button" data-armor="${slot}">TROCAR</button></div>`;
+    if (armorPick !== slot) return row;
+    const choices = [`<button type="button" data-wear="${slot}:" class="${item ? '' : 'on'}">Nada<small>Sem proteção, sem peso.</small></button>`].concat(Object.entries(GEAR).filter(([, g]) => g.slot === slot).map(([id, g]) => hasGear(id)
+      ? `<button type="button" data-wear="${slot}:${id}" class="${c.gear[slot] === id ? 'on' : ''}">${g.name}<small>${gearLine(g)}</small></button>`
+      : `<button type="button" data-goshop="1" class="locked">${g.name} · $${g.price}<small>Toque para comprar na LOJA</small></button>`));
+    return row + `<div class="picker">${choices.join('')}</div>`;
+  });
+  const cover = GEAR_SLOTS.map(([slot, label]) => `${label.toLowerCase()} ${protectionOf(GEAR[c.gear[slot]])}%`).join(' · ');
+  return `<h4>PROTEÇÃO</h4><div class="armory"><svg viewBox="0 0 100 200" aria-hidden="true">${doll}</svg><div>${rows.join('')}</div></div>
+    <p class="hint">Proteção: ${cover}. Velocidade: ${classWeight(c) ? '−' + Math.round(classWeight(c) * 100) + '%' : 'normal'}. As peças voltam inteiras a cada missão.</p>`;
+}
+function gearShop() {
+  return '<h3>PROTEÇÃO</h3>' + Object.entries(GEAR).filter(([, g]) => g.price > 0).map(([id, g]) => {
+    const mine = hasGear(id), on = activeClass().gear[g.slot] === id;
+    return shopItem(g.name, `${gearLine(g)}<br>${g.desc}`, `data-buygear="${id}"`, on ? 'EQUIPADO' : mine ? 'EQUIPAR' : 'COMPRAR $' + g.price, on, !mine && wallet.money < g.price, TIER_COLOR[g.tier]);
+  }).join('');
+}
+
+/* ---------- classes salvas ---------- */
+const CLASS_COUNT = 6, BASE_KIT = { 1: 'ak', 2: 'pistol', 3: 'knife' };
+function cleanClass(c) {
+  const out = { equip: {}, glove: 'preto', skin: 'padrao', finish: {}, gear: cleanGear(c?.gear) };
+  for (const n of [1, 2, 3]) { const id = c?.equip?.[n]; out.equip[n] = id && wallet.owned.includes(id) && WEAPONS[id]?.slot === n ? id : BASE_KIT[n]; }
+  if (c?.glove && hasGlove(c.glove)) out.glove = c.glove;
+  if (SKINS.some(s => s[0] === c?.skin)) out.skin = c.skin;
+  for (const w in WEAPONS) { const f = c?.finish?.[w]; if (f && hasFinish(w, f)) out.finish[w] = f; }
+  return out;
+}
+prof.classes = Array.from({ length: CLASS_COUNT }, (_, i) => cleanClass(prof.classes ? prof.classes[i] : i === 0 ? { equip: wallet.equip, skin: career.skin } : null));
+if (prof.cls >= CLASS_COUNT) prof.cls = 0;
+function activeClass() { return prof.classes[prof.cls]; }
+function dressClass() { const c = activeClass(); wallet.equip = { ...c.equip }; saveWallet(); setSkin(c.skin); applyGlove(c.glove); }
+function useClass(i) { prof.cls = clamp(i | 0, 0, CLASS_COUNT - 1); dressClass(); if (player.weapon) applyFinish(player.weapon); saveProf(); }
+function equipWeapon(id) {
+  const w = WEAPONS[id];
+  if (!w || !wallet.owned.includes(id)) return false;
+  wallet.equip[w.slot] = id; activeClass().equip[w.slot] = id; saveWallet(); saveProf();
+  return true;
+}
+function wearSkin(id) { const s = SKINS.find(k => k[0] === id); if (!s || s[2] > rankOf(career.xp)) return false; setSkin(id); activeClass().skin = id; saveProf(); return true; }
+
+/* ---------- aba EQUIPAMENTO ---------- */
+let gearSlot = 1, gearPick = false;
+const SLOT_NAME = { 1: 'ARMA PRINCIPAL', 2: 'ARMA SECUNDÁRIA', 3: 'CORPO A CORPO' };
+const gunStats = w => w.melee ? `Dano ${w.damage} · alcance ${w.range} m` : `Dano ${w.damage}${w.pellets ? ' ×' + w.pellets : ''} · ${w.rpm} tiros/min · ${w.mag} balas`;
+function whereFrom(test) { for (const c of CONTRACTS) { const i = c.rewards.findIndex(test); if (i >= 0) return `contrato ${c.name}, nível ${i + 1}`; } return 'bloqueado'; }
+const finishHint = (w, id) => finishOf(id)[3] ? 'à venda na LOJA' : whereFrom(r => r.finish === id && r.on.includes(w));
+const gloveHint = id => gloveOf(id)[3] ? 'à venda na LOJA' : whereFrom(r => r.glove === id);
+function swatch(kind, id, name, color, open, on, hint) {
+  const label = `${name}${on ? ' · em uso' : open ? '' : ' · ' + hint}`;
+  return `<button type="button" class="swatch${on ? ' on' : ''}${open ? '' : ' locked'}" data-${kind}="${id}" data-label="${label}" title="${label}" aria-label="${label}" style="--c:${color}"></button>`;
+}
+function renderGear() {
+  const c = activeClass(), r = rankOf(career.xp), sel = c.equip[gearSlot];
+  $('sub').textContent = 'Monte até 6 classes. A classe equipada vale a partir da próxima missão.';
+  $('gearClasses').innerHTML = '<h4>CLASSES</h4>' + prof.classes.map((k, i) => `<button type="button" data-class="${i}" class="${i === prof.cls ? 'on' : ''}">PERSONALIZADA ${i + 1}<small>${WEAPONS[k.equip[1]].name} · ${WEAPONS[k.equip[2]].name}</small>${i === prof.cls ? '<em>EQUIPADA</em>' : ''}</button>`).join('');
+  const cards = [1, 2, 3].map(n => { const id = c.equip[n], w = WEAPONS[id]; return `<div class="gcard${n === gearSlot ? ' sel' : ''}" data-slot="${n}"><span>${SLOT_NAME[n]}</span><b>${w.name}</b><small>${gunStats(w)}</small><i>Nível ${weaponLevel(id)} · ${killsWith(id)} eliminações</i><button type="button" data-pick="${n}">TROCAR</button></div>`; });
+  const picker = !gearPick ? '' : `<div class="picker">` + Object.entries(WEAPONS).filter(([, w]) => w.slot === gearSlot).map(([id, w]) => wallet.owned.includes(id)
+    ? `<button type="button" data-equip="${id}" class="${id === sel ? 'on' : ''}">${w.name}<small>${w.desc}</small></button>`
+    : `<button type="button" data-goshop="1" class="locked">${w.name} · $${w.price}<small>Toque para comprar na LOJA</small></button>`).join('') + '</div>';
+  cards.splice(gearSlot, 0, picker);
+  $('gearMain').innerHTML = cards.join('') + armorPanel(c) +
+    `<h4>EQUIPAMENTO</h4><div class="kit"><span>Granada de luz ×${flashCount()} (operação)</span><span>Granada ×${NADE.count} (missões)</span><span>Bandagem ×4</span><span>Torniquete ×2</span><span>Kit médico ×2</span><span>Analgésico ×2</span></div>`;
+  $('gearLooks').innerHTML = `<h4>ACABAMENTO · ${WEAPONS[sel].name}</h4><div class="swatches">` + FINISHES.map(([id, name, color]) => swatch('finish', id, name, color == null ? '#777b80' : hexCss(color), hasFinish(sel, id), finishFor(sel) === id, finishHint(sel, id))).join('') +
+    '</div><h4>LUVAS</h4><div class="swatches">' + GLOVES.map(([id, name, color]) => swatch('glove', id, name, hexCss(color), hasGlove(id), c.glove === id, gloveHint(id))).join('') +
+    '</div><h4>UNIFORME</h4><div class="swatches">' + SKINS.map(([id, name, need, color]) => swatch('skin', id, name, hexCss(color), need <= r, career.skin === id, 'patente ' + RANKS[need][0])).join('') +
+    '</div><p id="swatchInfo" class="hint">Passe o mouse numa cor para ver o nome e como liberar.</p>';
+  $('gunViewName').textContent = WEAPONS[sel].name + ' · ' + finishOf(finishFor(sel))[1];
+  showPreview(sel);
+}
+$('s-gear').addEventListener('click', e => {
+  const el = e.target.closest('[data-class],[data-pick],[data-equip],[data-goshop],[data-finish],[data-glove],[data-skin],[data-slot],[data-armor],[data-wear]');
+  if (!el) return;
+  const d = el.dataset, sel = activeClass().equip[gearSlot];
+  initAudio(); click(1800, .15);
+  if (d.class !== undefined) { useClass(+d.class); gearPick = false; armorPick = ''; }
+  else if (d.armor) { armorPick = armorPick === d.armor ? '' : d.armor; gearPick = false; }
+  else if (d.wear !== undefined) { const [slot, id] = d.wear.split(':'); wearGear(slot, id); armorPick = ''; }
+  else if (d.pick) { gearPick = !(gearPick && gearSlot === +d.pick); gearSlot = +d.pick; armorPick = ''; }
+  else if (d.slot) { if (gearSlot !== +d.slot) gearPick = false; gearSlot = +d.slot; }
+  else if (d.equip) { equipWeapon(d.equip); gearPick = false; }
+  else if (d.goshop) { showScreen('shop'); renderShop(); return; }
+  else if (d.finish) { if (!hasFinish(sel, d.finish)) return void ($('notice').textContent = 'Bloqueado: ' + finishHint(sel, d.finish)); if (d.finish === 'padrao') delete activeClass().finish[sel]; else activeClass().finish[sel] = d.finish; saveProf(); if (player.weapon) applyFinish(player.weapon); }
+  else if (d.glove) { if (!hasGlove(d.glove)) return void ($('notice').textContent = 'Bloqueado: ' + gloveHint(d.glove)); activeClass().glove = d.glove; applyGlove(d.glove); saveProf(); }
+  else if (d.skin) { if (!wearSkin(d.skin)) return void ($('notice').textContent = 'Bloqueado: suba de patente na operação policial.'); }
+  $('notice').textContent = ''; renderGear();
+});
+$('s-gear').addEventListener('pointerover', e => { const el = e.target.closest?.('[data-label]'), out = $('swatchInfo'); if (el && out) out.textContent = el.dataset.label; });
+
+/* prévia da arma girando, com o acabamento escolhido */
+let preview = null, previewRunning = false, previewTurn = 0;
+function showPreview(id) {
+  if (!preview) {
+    try {
+      const gl = new THREE.WebGLRenderer({ canvas: $('gunView'), antialias: true, alpha: true }), world = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 520 / 300, .01, 20);
+      gl.setSize(520, 300, false); cam.position.set(0, .1, 2.15); cam.lookAt(0, 0, 0);
+      world.add(new THREE.HemisphereLight(0xfff4e0, 0x252a33, 1.7));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(1, 1.4, 1.6); world.add(sun);
+      const rim = new THREE.DirectionalLight(0x7fa8ff, 1.2); rim.position.set(-1.5, .5, -1); world.add(rim);
+      const holder = new THREE.Group(); world.add(holder);
+      preview = { gl, world, cam, holder };
+    } catch { return; }                                // sem segundo contexto gráfico: fica sem a prévia
+  }
+  preview.holder.clear();
+  const body = models[id].body.clone(true), wrap = new THREE.Group(), arms = [];
+  body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.visible = true;
+  body.traverse(o => { if (o.isMesh && isHand(finishBase.get(o.material) || o.material)) arms.push(o); });
+  for (const o of arms) o.removeFromParent();
+  paintGun(body, finishFor(id)); wrap.add(body);
+  const box = new THREE.Box3().setFromObject(wrap), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+  body.position.sub(mid); wrap.scale.setScalar(1.12 / Math.max(.05, size.x, size.y, size.z));
+  preview.holder.add(wrap);
+  if (!previewRunning) { previewRunning = true; requestAnimationFrame(previewLoop); }
+}
+function previewLoop() {
+  if (!preview || screenName !== 'gear' || state !== 'menu') { previewRunning = false; return; }
+  preview.holder.rotation.y = Math.PI / 2 + previewTurn + Math.sin(performance.now() / 1500) * .3;
+  preview.gl.render(preview.world, preview.cam);
+  requestAnimationFrame(previewLoop);
+}
+$('gunView').addEventListener('pointermove', e => { const r = e.target.getBoundingClientRect(); previewTurn = ((e.clientX - r.left) / r.width - .5) * 3.6; });
+$('gunView').addEventListener('pointerleave', () => { previewTurn = 0; });
+
+/* ---------- aba LOJA ---------- */
+function shopItem(title, detail, attr, label, on, poor, color) {
+  return `<div class="item${on ? ' on' : ''}"><div><b>${color ? `<i class="sw" style="background:${color}"></i>` : ''}${title}</b><small>${detail}</small></div><button type="button" ${attr} class="${poor ? 'poor' : ''}">${label}</button></div>`;
+}
 function renderShop() {
-  $('sub').textContent = `Saldo: $${wallet.money}  •  Abata inimigos para ganhar mais.\nA arma equipada vale a partir da próxima missão.`;
-  $('shop').innerHTML = ['PRINCIPAL', 'SECUNDÁRIA', 'TERCIÁRIA'].map((title, i) => `<h3>${title}</h3>` + Object.entries(WEAPONS)
+  $('sub').textContent = `Saldo: $${wallet.money}  •  Abata inimigos e cumpra contratos para ganhar mais.\nO que você equipar entra na classe PERSONALIZADA ${prof.cls + 1} e vale a partir da próxima missão.`;
+  const guns = ['PRINCIPAL', 'SECUNDÁRIA', 'TERCIÁRIA'].map((title, i) => `<h3>${title}</h3>` + Object.entries(WEAPONS)
     .filter(([, w]) => w.slot === i + 1).map(([id, w]) => {
       const mine = wallet.owned.includes(id), on = wallet.equip[w.slot] === id;
       const stats = w.melee ? `Dano ${w.damage}` : `Dano ${w.damage}${w.pellets ? ' x' + w.pellets : ''} · ${w.mag} balas`;
-      return `<div class="item${on ? ' on' : ''}"><div><b>${w.name}</b><small>${stats}<br>${w.desc}</small></div>
-        <button type="button" data-gun="${id}" class="${!mine && wallet.money < w.price ? 'poor' : ''}">${on ? 'EQUIPADA' : mine ? 'EQUIPAR' : 'COMPRAR $' + w.price}</button></div>`;
+      return shopItem(w.name, `${stats}<br>${w.desc}`, `data-gun="${id}"`, on ? 'EQUIPADA' : mine ? 'EQUIPAR' : 'COMPRAR $' + w.price, on, !mine && wallet.money < w.price);
     }).join('')).join('');
+  const gloves = '<h3>LUVAS</h3>' + GLOVES.filter(g => g[3] > 0).map(([id, name, color, price]) => { const mine = hasGlove(id), on = activeClass().glove === id; return shopItem(name, 'Aparecem nas suas mãos.', `data-buyglove="${id}"`, on ? 'EM USO' : mine ? 'USAR' : 'COMPRAR $' + price, on, !mine && wallet.money < price, hexCss(color)); }).join('');
+  const paints = '<h3>ACABAMENTOS DE ARMA</h3>' + FINISHES.filter(f => f[3] > 0).map(([id, name, color, price]) => { const mine = !!prof.unlocked['f:*:' + id]; return shopItem(name, 'Serve em todas as armas. Escolha na aba EQUIPAMENTO.', `data-buyfinish="${id}"`, mine ? 'COMPRADO' : 'COMPRAR $' + price, mine, !mine && wallet.money < price, hexCss(color)); }).join('');
+  $('shop').innerHTML = gearShop() + guns + gloves + paints;
+}
+function pay(price, name) {
+  if (wallet.money < price) { $('notice').textContent = `Faltam $${price - wallet.money} para ${name}.`; return false; }
+  wallet.money -= price; saveWallet(); click(900, .35);
+  return true;
 }
 $('shop').addEventListener('click', e => {
-  const id = e.target.closest('[data-gun]')?.dataset.gun, w = WEAPONS[id];
-  if (!w) return;
+  const el = e.target.closest('[data-gun],[data-buyglove],[data-buyfinish],[data-buygear]');
+  if (!el) return;
   initAudio();
-  if (!wallet.owned.includes(id)) {
-    if (wallet.money < w.price) { $('notice').textContent = `Faltam $${w.price - wallet.money} para ${w.name}.`; return; }
-    wallet.money -= w.price; wallet.owned.push(id); click(900, .35);
-  } else click(2500, .2);
-  wallet.equip[w.slot] = id; saveWallet(); $('notice').textContent = ''; renderShop();
+  const d = el.dataset;
+  if (d.gun) {
+    const w = WEAPONS[d.gun];
+    if (!w) return;
+    if (!wallet.owned.includes(d.gun)) { if (!pay(w.price, w.name)) return; wallet.owned.push(d.gun); } else click(2500, .2);
+    equipWeapon(d.gun);
+  } else if (d.buygear) {
+    const g = GEAR[d.buygear];
+    if (!g) return;
+    if (!hasGear(d.buygear)) { if (!pay(g.price, g.name)) return; prof.unlocked['p:' + d.buygear] = 1; } else click(2500, .2);
+    wearGear(g.slot, d.buygear);
+  } else if (d.buyglove) {
+    const g = gloveOf(d.buyglove);
+    if (!hasGlove(g[0])) { if (!pay(g[3], 'as luvas ' + g[1])) return; prof.unlocked['g:' + g[0]] = 1; }
+    activeClass().glove = g[0]; applyGlove(g[0]);
+  } else {
+    const f = finishOf(d.buyfinish);
+    if (prof.unlocked['f:*:' + f[0]]) return;
+    if (!pay(f[3], 'o acabamento ' + f[1])) return;
+    prof.unlocked['f:*:' + f[0]] = 1;
+  }
+  saveProf(); checkAchievements(); $('notice').textContent = ''; renderShop(); syncTabs();
 });
+
+/* ---------- aba CONTRATOS ---------- */
+let ctSel = 'ak';
+const contractNow = () => CONTRACTS.find(c => c.id === ctSel) || CONTRACTS[0];
+function contractDetail(step) {
+  const c = contractNow(), lv = contractLevel(c), at = step ?? Math.min(lv, 5), now = c.now(), goal = c.targets[at], r = c.rewards[at];
+  $('ctDetail').innerHTML = `<div class="ctInfo"><span>NÍVEL ${at + 1} DE 6${at < lv ? ' · RECEBIDO' : ''}</span><h2>${rewardName(r)}</h2><small>${rewardWhere(r)}</small>
+    <p>Objetivo: ${goalText(c, goal)}</p><div class="bar"><i style="width:${Math.min(100, now / goal * 100)}%"></i></div><b>${Math.min(now, goal)} / ${goal}</b></div>
+    <div class="ctPrize" style="--c:${rewardColor(r)}">${rewardIcon(r)}</div>`;
+}
+function renderContracts() {
+  claimContracts();
+  const c = contractNow(), lv = contractLevel(c);
+  $('sub').textContent = 'Os contratos avançam sozinhos enquanto você joga, e o prêmio é entregue na hora.';
+  $('ctList').innerHTML = CONTRACTS.map(x => { const l = contractLevel(x), pct = l >= 6 ? 100 : Math.round(x.now() / x.targets[l] * 100); return `<button type="button" data-ct="${x.id}" class="${x.id === c.id ? 'on' : ''}">${x.name}<em>${l}/6</em><i style="width:${pct}%"></i></button>`; }).join('');
+  contractDetail();
+  $('ctSteps').innerHTML = c.rewards.map((r, i) => `<button type="button" data-step="${i}" class="${i < lv ? 'done' : i === lv ? 'now' : ''}" style="--c:${rewardColor(r)}"><span>${i + 1}</span><u></u>${rewardName(r)}<small>${i < lv ? '✔ RECEBIDO' : goalText(c, c.targets[i])}</small></button>`).join('');
+}
+$('s-contracts').addEventListener('click', e => {
+  const tab = e.target.closest('[data-ct]'), step = e.target.closest('[data-step]');
+  if (tab) { ctSel = tab.dataset.ct; click(1800, .15); renderContracts(); }
+  else if (step) contractDetail(+step.dataset.step);
+});
+$('ctSteps').addEventListener('pointerover', e => { const s = e.target.closest?.('[data-step]'); if (s) contractDetail(+s.dataset.step); });
+$('ctSteps').addEventListener('pointerleave', () => contractDetail());
+
+/* ---------- aba PERFIL ---------- */
+function renderCareer() {
+  rollWeek(); checkAchievements(true);
+  const r = rankOf(career.xp), next = RANKS[r + 1];
+  const bar = next ? Math.round((career.xp - RANKS[r][1]) / (next[1] - RANKS[r][1]) * 100) : 100;
+  $('sub').textContent = `${RANKS[r][0]} · ${career.xp} XP${next ? ` · próxima patente (${next[0]}) em ${next[1] - career.xp} XP` : ' · patente máxima'}`;
+  const card = (label, v) => `<div class="stat"><span>${label}</span><b>${v}</b></div>`;
+  const acc = prof.shots ? Math.min(100, Math.round(prof.hits / prof.shots * 100)) + '%' : '—';
+  const best = Object.keys(WEAPONS).filter(killsWith).sort((a, b) => killsWith(b) - killsWith(a)).slice(0, 5);
+  const done = ACHIEVEMENTS.filter(a => prof.seen[a[0]]).length, w = prof.week;
+  $('careerBody').innerHTML = `<div class="xpbar"><i style="width:${bar}%"></i></div>
+    <h3>CARREIRA</h3><div class="stats">${card('VITÓRIAS', prof.wins)}${card('ELIMINAÇÕES', prof.kills)}${card('MORTES', prof.deaths)}${card('K / D', ratio(prof.kills, prof.deaths))}${card('NA CABEÇA', prof.heads)}${card('PRECISÃO', acc)}</div>
+    <h3>NESTA SEMANA <small>zera em ${weekLeft()}</small></h3><div class="stats">${card('ELIMINAÇÕES', w.kills)}${card('MORTES', w.deaths)}${card('K / D', ratio(w.kills, w.deaths))}${card('VITÓRIAS', w.wins)}${card('OPERAÇÕES', w.ops)}</div>
+    <h3>MELHORES ARMAS</h3>${best.length ? best.map((id, i) => { const lv = weaponLevel(id), from = WEAPON_STEPS[lv - 1], to = WEAPON_STEPS[lv]; return `<div class="top"><em>0${i + 1}</em><div><b>${WEAPONS[id].name}</b><small>Nível ${lv}${to ? ` · faltam ${to - killsWith(id)} para o próximo` : ' · máximo'}</small><i style="width:${to ? (killsWith(id) - from) / (to - from) * 100 : 100}%"></i></div><strong>${killsWith(id)}</strong></div>`; }).join('') : '<p>Nenhuma eliminação registrada ainda.</p>'}
+    <h3>OPERAÇÃO POLICIAL</h3><div class="stats">${card('CUMPRIDAS', career.missions)}${card('FALHAS', career.fails)}${card('PRISÕES', career.arrests)}${card('PROVAS', career.evidence)}${card('REFÉNS', prof.hostages)}${card('MELHOR XP', career.best)}</div>
+    <p>Granadas de luz por operação: <b>${flashCount()}</b></p>
+    <h3>CONQUISTAS ${done}/${ACHIEVEMENTS.length}</h3><div class="achs">${ACHIEVEMENTS.map(([id, name, desc]) => `<div class="ach${prof.seen[id] ? ' on' : ''}"><b>${name}</b><small>${desc}</small></div>`).join('')}</div>
+    <h3>UNIFORMES</h3>` + SKINS.map(([id, name, need, color]) => { const open = need <= r, on = career.skin === id; return shopItem(name, open ? 'Liberado' : 'Patente: ' + RANKS[need][0], `data-skin="${id}"`, on ? 'EM USO' : open ? 'USAR' : 'BLOQUEADO', on, !open, hexCss(color)); }).join('');
+}
+$('careerBody').addEventListener('click', e => {
+  const id = e.target.closest('[data-skin]')?.dataset.skin;
+  if (id && wearSkin(id)) { renderCareer(); click(1800, .2); }
+});
+function homePanel() {
+  rollWeek();
+  const box = $('hoverInfo'), w = prof.week;
+  box.firstElementChild.textContent = 'SUA SEMANA';
+  box.lastElementChild.textContent = `${w.kills} eliminações · ${w.deaths} mortes · K/D ${ratio(w.kills, w.deaths)}\n${w.wins} vitórias · ${w.ops} operações\nZera em ${weekLeft()}\n\nNOVIDADES\n• Contratos por arma com prêmios\n• Perfil com estatísticas e conquistas\n• Capacete, colete, braços e pernas na loja\n• 6 classes, luvas e acabamentos\n• Configurações completas e salvas`;
+  box.classList.add('show');
+}
+
+/* ---------- CONFIGURAÇÕES: tudo é salvo neste navegador ---------- */
+const OPT_IDS = ['quality', 'diff', 'count', 'sens', 'fov', 'bright', 'blur', 'free', 'crosshair', 'adsSens', 'adsMode', 'smooth', 'invertY', 'leanMode', 'crouchMode',
+  'hud', 'hitmark', 'damageDir', 'nadeWarn', 'killFeed', 'crossStyle', 'allyTag', 'blood', 'impacts', 'casings', 'smudge', 'volume', 'voices', 'bodycam', 'recOverlay'];
+const OPT_SHARED = ['quality', 'diff', 'count', 'sens', 'fov', 'bright', 'blur', 'free', 'crosshair'];      // controles antigos: o id é o próprio nome
+const optEl = key => $(OPT_SHARED.includes(key) ? key : 'cfg_' + key);                                   // os novos têm prefixo para não bater com ids do HUD
+const OPT_ELEMENTS = new Set(OPT_IDS.map(key => optEl(key).id));
+const optRaw = el => el.type === 'checkbox' ? el.checked : el.value;
+const OPT_FACTORY = Object.fromEntries(OPT_IDS.map(id => [id, optRaw(optEl(id))]));
+var opt = {};
+var userGain = null;
+function putOpt(id, v) {
+  const el = optEl(id);
+  if (v === undefined || v === null) return;
+  if (el.type === 'checkbox') el.checked = !!v;
+  else if (el.tagName === 'SELECT') { if ([...el.options].some(o => o.value === String(v))) el.value = v; }
+  else if (Number.isFinite(+v)) el.value = v;
+}
+function readOpts() { for (const id of OPT_IDS) { const el = optEl(id); opt[id] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; } }
+function applyOpts() {
+  readOpts();
+  const c = document.body.classList;
+  c.toggle('nohud', !opt.hud); c.toggle('norec', !opt.recOverlay); c.toggle('cross-dot', opt.crossStyle === 'dot'); c.toggle('cross-ring', opt.crossStyle === 'ring');
+  if (userGain) userGain.gain.value = opt.volume;
+  if (opt.quality !== quality) { quality = opt.quality; applyQuality(); }
+  for (const o of document.querySelectorAll('#s-options output[data-for]')) o.textContent = (+$(o.dataset.for).value).toFixed(2).replace(/\.?0+$/, '');
+}
+const saveOpts = () => store.set('cqb.config', JSON.stringify(Object.fromEntries(OPT_IDS.map(id => [id, optRaw(optEl(id))]))));
+function loadOpts() { const s = readJSON('cqb.config'); for (const id of OPT_IDS) putOpt(id, s[id]); applyOpts(); }
+function resetOpts() { for (const id of OPT_IDS) putOpt(id, OPT_FACTORY[id]); applyMode(); applyOpts(); store.set('cqb.config', '{}'); $('notice').textContent = 'Configurações de volta ao padrão.'; }
+for (const type of ['input', 'change']) $('s-options').addEventListener(type, e => { if (OPT_ELEMENTS.has(e.target.id)) { applyOpts(); saveOpts(); } });
+$('s-options').addEventListener('click', e => {
+  const tab = e.target.closest('[data-pane]');
+  if (!tab) return;
+  for (const b of document.querySelectorAll('#s-options [data-pane]')) b.classList.toggle('on', b === tab);
+  for (const p of document.querySelectorAll('#s-options .pane')) p.hidden = p.dataset.paneId !== tab.dataset.pane;
+});
+
+/* ---------- mira, inclinação e agachar conforme as configurações ---------- */
+function mouseLook(mx, my) {
+  const s = .0022 * sensEl.value * lerp(1, ADSCFG.sens * (opt.adsSens ?? 1), player.ads);
+  pushSway(mx, my);
+  player.aimX -= mx * s; player.aimY -= my * s;
+  limitAim();
+}
+const lookBuf = { x: 0, y: 0 };
+function drainLook(dt) {                                // com suavização ligada, o movimento é entregue aos poucos
+  if (!lookBuf.x && !lookBuf.y) return;
+  if (state !== 'play' || drone.on) { lookBuf.x = lookBuf.y = 0; return; }
+  const k = 1 - Math.exp(-dt * lerp(45, 8, opt.smooth || 0));
+  let mx = lookBuf.x * k, my = lookBuf.y * k;
+  if (Math.abs(lookBuf.x - mx) < .2 && Math.abs(lookBuf.y - my) < .2) { mx = lookBuf.x; my = lookBuf.y; }
+  lookBuf.x -= mx; lookBuf.y -= my;
+  mouseLook(mx, my);
+}
+var leanLock = 0;
+const leanAxis = () => opt.leanMode === 'toggle' ? leanLock : (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
+function leanKey(code) { if (opt.leanMode !== 'toggle') return; const d = code === 'KeyE' ? 1 : code === 'KeyQ' ? -1 : 0; if (d) leanLock = leanLock === d ? 0 : d; }
+function crouchKey(down) {
+  if (opt.crouchMode !== 'hold' || drone.on) { if (down) toggleCrouch(); return; }
+  if (down ? !player.crouching : player.crouching) toggleCrouch();
+}
+
+/* ---------- efeitos opcionais: aviso de granada, sangue na lente e cápsulas ---------- */
+function nadeWarning() {
+  const el = $('nadeWarn');
+  let near = null, best = NADE.radius + 2.5;
+  if (opt.nadeWarn && player.alive && state === 'play') for (const n of nades) { if (n.flash) continue; const d = Math.hypot(n.pos.x - player.pos.x, n.pos.z - player.pos.z); if (d < best) { best = d; near = n; } }
+  el.style.display = near ? 'block' : 'none';
+  if (!near) return;
+  const dx = near.pos.x - player.pos.x, dz = near.pos.z - player.pos.z, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
+  el.firstElementChild.style.transform = `rotate(${Math.atan2(dx * c - dz * s, -dx * s - dz * c)}rad)`;
+}
+function smudge() {
+  if (opt?.smudge === false) return;
+  const box = $('smudge'), el = document.createElement('i'), s = 34 + Math.random() * 90;
+  el.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s * (.6 + Math.random() * .6)}px`;
+  box.appendChild(el); setTimeout(() => el.remove(), 5200);
+  while (box.children.length > 7) box.firstChild.remove();
+}
+const casingGeo = new THREE.CylinderGeometry(.0042, .0042, .02, 8), shellGeo = new THREE.CylinderGeometry(.0085, .0085, .042, 10);
+const brassMat = new THREE.MeshPhongMaterial({ color: 0xc8a04a, specular: 0xffe0a0, shininess: 80 }), shellMat = new THREE.MeshPhongMaterial({ color: 0x9c2b20, shininess: 40 });
+const casings = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(casingGeo, brassMat); m.visible = false; vmScene.add(m); return { m, v: new THREE.Vector3(), life: 0, spin: 0 }; });
+let casingNext = 0;
+function ejectCasing(w) {
+  if (!opt.casings || w.melee || w.noChamber) return;          // o revólver guarda as cápsulas no tambor
+  const c = casings[casingNext = (casingNext + 1) % casings.length];
+  c.m.geometry = w.pellets ? shellGeo : casingGeo; c.m.material = w.pellets ? shellMat : brassMat;
+  gun.updateWorldMatrix(true, false); gun.localToWorld(c.m.position.set(.035, .022, -.1));
+  c.v.set(rand(.5, .85), rand(.35, .65), rand(-.08, .16)); c.spin = rand(8, 20); c.life = .6; c.m.visible = true; c.m.rotation.set(rand(0, 3), 0, Math.PI / 2);
+}
+function updateCasings(dt) {
+  for (const c of casings) {
+    if (c.life <= 0) continue;
+    c.life -= dt; c.v.y -= 3.4 * dt; c.m.position.addScaledVector(c.v, dt); c.m.rotation.x += c.spin * dt; c.m.rotation.y += c.spin * .6 * dt;
+    if (c.life <= 0) c.m.visible = false;
+  }
+}
+
+/* ---------- arranque ---------- */
+var metaReady = true;
+claimContracts(true); checkAchievements(true); dressClass(); saveProf();
+readOpts();
+
 /* ---------- tutorial: do zero, com PULAR em todas as telas ---------- */
 const TUT = [
   ['O QUE É ISSO', 'Você é um operador de entrada tática. Sua câmera é a câmera do capacete: você vê só o que está à sua frente.\nA regra do jogo é simples: quem acerta primeiro, ganha. Poucos tiros derrubam você ou o inimigo.'],
   ['OLHAR E ANDAR', { pc: 'Mouse: olhar. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>: andar. <kbd>Shift</kbd>: correr. <kbd>Espaço</kbd>: pular. <kbd>C</kbd>: agachar.\nClique na tela para o jogo capturar o mouse. <kbd>Esc</kbd> pausa.', mob: 'Joystick à esquerda: andar. Arraste o dedo no lado direito da tela: olhar.\nOs botões do canto agacham, pulam e correm.' }],
   ['ATIRAR', { pc: 'Botão esquerdo: atirar. Botão direito: mirar (fica mais preciso e mais lento). <kbd>R</kbd>: recarregar. <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>: trocar de arma.\nTiro na cabeça mata mais rápido. Sem munição? Recarregue ANTES de entrar na sala.', mob: 'Botão grande: atirar. Botão de mira: mirar. Botão de recarga: recarregar. Toque nos ícones de arma para trocar.\nTiro na cabeça mata mais rápido. Sem munição? Recarregue ANTES de entrar na sala.' }],
   ['LIMPAR UMA SALA', 'Nunca entre em linha reta numa porta. Pare ao lado, espie inclinando o corpo (<kbd>Q</kbd> e <kbd>E</kbd> no PC), veja o que dá para ver e só então entre.\nA lanterna e o laser ajudam no escuro (<kbd>F</kbd> e <kbd>L</kbd>). Escute: passos e tiros têm direção.'],
-  ['MODOS E LOJA', 'ENTRAR: missões na Killhouse, Armazém ou Laboratório, em vários modos.\nAbater inimigos rende dinheiro. Na LOJA você compra armas melhores e equipa para a próxima missão.\nESTANDE DE TIRO: treine sem risco.'],
+  ['MODOS E LOJA', 'ENTRAR: missões na Killhouse, Armazém ou Laboratório, em vários modos.\nAbater inimigos rende dinheiro: na LOJA você compra armas, proteção (capacete, colete, braços e pernas) e cosméticos, e em EQUIPAMENTO monta suas classes. CONTRATOS dão prêmios e o PERFIL guarda suas estatísticas.\nESTANDE DE TIRO: treine sem risco.'],
   ['OPERAÇÃO POLICIAL', 'Uma casa nova a cada vez. Você é a polícia: anuncie-se e renda as pessoas, não saia atirando.\n<kbd>B</kbd> mãos pra cima · <kbd>N</kbd> ao chão · segure <kbd>X</kbd> para algemar e revistar · <kbd>G</kbd> granada de luz · <kbd>M</kbd> negociar.\nCivil e refém não levam tiro. Alguém que se rendeu pode estar blefando: se sacar uma arma, aí pode atirar.'],
-  ['REGRAS DA OPERAÇÃO', 'Realista: se você morrer ou atirar sem justificativa, a operação reinicia do zero, sem checkpoint e sem XP.\nRevistar a casa e achar provas dá XP. XP sobe sua patente e libera itens e skins na CARREIRA.\nPressione <kbd>Y</kbd> para soltar o DRONE: ele voa pela casa e marca quem está armado.'],
+  ['REGRAS DA OPERAÇÃO', 'Realista: se você morrer ou atirar sem justificativa, a operação reinicia do zero, sem checkpoint e sem XP.\nRevistar a casa e achar provas dá XP. XP sobe sua patente e libera itens e uniformes (veja em PERFIL e EQUIPAMENTO).\nPressione <kbd>Y</kbd> para soltar o DRONE: ele voa pela casa e marca quem está armado.'],
   ['PRONTO', 'É isso. Você pode rever tudo em COMO JOGAR, no menu principal.\nDica final: devagar é suave, suave é rápido. Boa sorte, operador.']
 ];
 let tutI = 0, tutThen = null;
@@ -6575,6 +7392,13 @@ function tutEnd() {
 }
 function firstTime(go) { if (career.tutorialDone) go(); else tutOpen(go); }
 const ACTIONS = {
+  tabplay: () => showScreen('main'),
+  tabgear: () => { showScreen('gear'); gearPick = false; renderGear(); },
+  tabstore: () => { showScreen('shop'); renderShop(); },
+  tabcon: () => { showScreen('contracts'); renderContracts(); },
+  resetopt: () => resetOpts(),
+  tabprof: () => { showScreen('career'); renderCareer(); },
+  tabcfg: () => showScreen('options'),
   tutorial: () => tutOpen(),
   tutprev: () => { tutI = Math.max(0, tutI - 1); tutShow(); },
   tutnext: () => { if (tutI >= TUT.length - 1) tutEnd(); else { tutI++; tutShow(); } },
@@ -6668,6 +7492,7 @@ function updateHud(dt) {
     const b = p.body[k], f = b.hp / def.max, path = $('p-' + k);
     path.style.fill = f >= .999 || b.hp <= 0 ? '' : `hsla(${f * f * 75}, 90%, 50%, .75)`;
     setClass(path, 'limb' + (b.hp <= 0 ? ' gone' : '') + (b.bleed === 2 ? ' heavy' : b.bleed === 1 ? ' bleed' : ''));
+    const rim = b.bleed || b.hp <= 0 ? '' : gearStroke(k); path.style.stroke = rim; path.style.strokeWidth = rim ? '3.2' : '';
     html('t-' + k, f < .999 ? String(Math.ceil(b.hp)) : '');
   }
   updatePulse(dt);
@@ -6680,6 +7505,7 @@ function updateHud(dt) {
   if (legState() && hurting()) st.push(['Mancando', 'warn']);
   if (armPenalty() > .25) st.push(['Mira instável', 'warn']);
   if (p.armor <= 0) st.push(['Sem colete', 'warn']);
+  st.push(...gearChips());
   if (net && net.mode !== 'pvp' && ally && !ally.alive) st.push(['Parceiro caído', 'bad']);
   if (p.painkiller > 0) st.push([`Analgésico ${Math.ceil(p.painkiller)}s`, '']);
   html('status', st.map(([t, c]) => `<em class="${c}">${t}</em>`).join(''));
@@ -6873,6 +7699,7 @@ function step(dt) {
   modeUpdate(dt);
   updateNades(dt);
   updateTags();
+  nadeWarning(); drainLook(dt); updateCasings(dt);
   updateDoor(dt);
   updateDoors(dt);
   updateEffects(dt);
@@ -6945,7 +7772,8 @@ function render(now) {
   c.uTime.value = now / 1000;
   c.uExposure.value = .5 * (MAPS[mapIndex].outdoor && !MAPS[mapIndex].night ? 1.3 : 1) * CFG.exposure * $('bright').value * (live ? lens.adapt : shot.exposure * shotFade());
   c.uSat.value = .82 * LOOK.color * (live ? 1 - clamp((LOW.blood + 15 - p.blood) / 60, 0, .9) * LOW.gray : 1);
-  c.uGrain.value = LOOK.grain; c.uVig.value = LOOK.vignette; c.uDistort.value = .17 * LOOK.lens;
+  const bc = opt.bodycam !== false;                       // modo câmera corporal: lente curva, grão e bordas escuras
+  c.uGrain.value = LOOK.grain * (bc ? 1 : .15); c.uVig.value = LOOK.vignette * (bc ? 1 : .45); c.uDistort.value = .17 * LOOK.lens * (bc ? 1 : 0);
   quad.material = camMat; renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
 let last = performance.now();
@@ -7000,15 +7828,16 @@ function applyMode() {
   quality = preset.quality;
   applyQuality();
 }
-$('device').addEventListener('change', e => { devicePref = e.target.value; store.set('cqb.aparelho', devicePref); applyMode(); });
+$('device').addEventListener('change', e => { devicePref = e.target.value; store.set('cqb.aparelho', devicePref); applyMode(); applyOpts(); saveOpts(); });
 $('backMobile').addEventListener('click', () => {
-  devicePref = 'auto'; store.set('cqb.aparelho', devicePref); applyMode();
+  devicePref = 'auto'; store.set('cqb.aparelho', devicePref); applyMode(); applyOpts(); saveOpts();
   $('notice').textContent = '';
 });
 $('lasercor').addEventListener('change', e => { setLaserColor(e.target.value); store.set('cqb.laser', laserKind); });
 setLaserColor(store.get('cqb.laser')); $('lasercor').value = laserKind;
 $('quality').addEventListener('change', e => { quality = e.target.value; applyQuality(); });
 applyMode();
+loadOpts();
 showScreen('main');
 requestAnimationFrame(loop);
 window.__ready = true;
@@ -7095,7 +7924,7 @@ if (invite.length === 5) {
 }
 
 // acesso para depuração no console (F12)
-window.cqb = { get actx() { return actx; }, lineBuffer, doors, setDoor, useDoor, setState, keys, drone, toggleDrone, droneMove,visible, get whiteout() { return whiteout; }, OP, genHouse, startOperation, shout, career, opTick, playLine, OP_VOICES, flashbang, opTarget, houseTheme, floorAt, levelAt, collide, walkable, get fakeDoor() { return fakeDoor; }, MODES, LADDER, setCustomMap, cleanMap, CUSTOM, get game() { return game; }, modeStuff, NADE, nades, throwNade, explode, colliders, get MAP() { return MAP; }, damageCrate, range, startRange, rangeOption, inRange, voice, initAudio,WEIGHT, CAM, RECOIL, AIM, ADSCFG, STEP, TIRED, HURT, LOW, SND, FALL, LOOK, jump, toggleProne, toggleCrouch, rayEntity, CFG, KNOBS, setConfig, saveWallet, MOVE, WEAPONS, wallet, selectSlot, reload, models, renderShop, toggleTorch, exposureOf, botLook, lightUniforms, updateAmbient, STATIC_AT, amb, get death() { return death; }, camera, die, hostRoom, joinRoom, hostStart, get net() { return net; }, get ally() { return ally; }, loadMap, MAPS, pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
+window.cqb = { GEAR, wearGear, fitGear, gearWeight, flashShield, applyHit, optEl, OPT_IDS: () => OPT_IDS, prof, opt, CONTRACTS, claimContracts, useClass, equipWeapon, wearSkin, renderGear, renderContracts, renderCareer, renderShop, loadOpts, statKill, applyFinish, models, gloveMat, activeClass, casings, WEAPONS_REF: WEAPONS, damageBot2: damageBot, get actx() { return actx; }, lineBuffer, doors, setDoor, useDoor, setState, keys, drone, toggleDrone, droneMove,visible, get whiteout() { return whiteout; }, OP, genHouse, startOperation, shout, career, opTick, playLine, OP_VOICES, flashbang, opTarget, houseTheme, floorAt, levelAt, collide, walkable, get fakeDoor() { return fakeDoor; }, MODES, LADDER, setCustomMap, cleanMap, CUSTOM, get game() { return game; }, modeStuff, NADE, nades, throwNade, explode, colliders, get MAP() { return MAP; }, damageCrate, range, startRange, rangeOption, inRange, voice, initAudio,WEIGHT, CAM, RECOIL, AIM, ADSCFG, STEP, TIRED, HURT, LOW, SND, FALL, LOOK, jump, toggleProne, toggleCrouch, rayEntity, CFG, KNOBS, setConfig, saveWallet, MOVE, WEAPONS, wallet, selectSlot, reload, models, renderShop, toggleTorch, exposureOf, botLook, lightUniforms, updateAmbient, STATIC_AT, amb, get death() { return death; }, camera, die, hostRoom, joinRoom, hostStart, get net() { return net; }, get ally() { return ally; }, loadMap, MAPS, pad, get mobile() { return mobile; }, player, bots, damageBot, rayBot, toMenu, shot, views, lens, lightAt, aimDir, keys, startGame, step, useMed, damagePlayer, findPath, freeCells, cellCenter, playerStart,
   get state() { return state; }, set god(v) { god = v; } };
 </script>
 <!-- ===================== PEERJS (conexão direta) ===================== -->
