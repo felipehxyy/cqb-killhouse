@@ -3952,7 +3952,7 @@ function opFinish() {
   game.over = true;
   const base = [...game.xpLines], arrests = bots.filter(b => b.op.state === 'cuffed').length;
   if (elapsed < 240) base.push(['Operação rápida', 100]);
-  if (game.found && game.found === game.loot.filter(l => l.item).length) base.push(['Todas as provas', 150]);
+  if (game.found && game.found === MAPS[OP].loot.filter(l => l.item).length) base.push(['Todas as provas', 150]);
   if (net) netSend({ t: 'opfin', lines: base, arrests, found: game.found });
   opResult(base, arrests, game.found);
   endGame(true);
