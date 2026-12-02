@@ -1708,7 +1708,7 @@ function tryHouse(rnd, risk) {
   const F = 15;                                                    // linha da parede da frente
   const dS = pick([4, 4, 5]), dN = dS === 5 ? 3 : pick([3, 3, 4]);
   const yS0 = F - dS, Ns = yS0 - 1, yH = Ns - 1, yHw = yH - 1, yN1 = yHw - 1, yN0 = yN1 - dN + 1, yShell = yN0 - 1;
-  const hasGar = chance(.65), gf = hasGar && chance(.4) ? 1 : 0;
+  const hasGar = true, gf = chance(.4) ? 1 : 0;
   const south = [];
   if (hasGar) south.push({ kind: 'garage', w: pick([4, 5]) });
   south.push({ kind: 'kitchen', w: pick([3, 4]) });
@@ -4588,13 +4588,14 @@ function throwNade() {
   let from = eyePos().add(new THREE.Vector3(.18, -.1, 0).applyQuaternion(q));
   const out = from.clone().addScaledVector(dir, .35);
   if (visible(eyePos(), out)) from = out;
+  if (inside(from.x, from.y, from.z)) from = eyePos();            // encostado num móvel ou parede: a granada cai aos seus pés em vez de ficar presa
   const vel = dir.multiplyScalar(NADE.force).add(new THREE.Vector3(p.vel.x, 2.2, p.vel.z));
   addNade(from, vel, true);
   if (game.mode === 'op') { const n = nades[nades.length - 1]; n.flash = true; n.t = 1.7; playLine('cop_flash'); subtitle('VOCÊ', OP_VOICES.cop_flash.t); }
   netSend({ t: 'nade', p: from.toArray(), v: vel.toArray() });
   noise(.1, 2200, .2, 0, 'bandpass'); click(3600, .25);
 }
-const inside = (x, y, z) => colliders.some(b => x > b.min[0] - .06 && x < b.max[0] + .06 && y < b.max[1] + .06 && z > b.min[2] - .06 && z < b.max[2] + .06);
+const inside = (x, y, z) => colliders.some(b => x > b.min[0] - .06 && x < b.max[0] + .06 && y > b.min[1] - .06 && y < b.max[1] + .06 && z > b.min[2] - .06 && z < b.max[2] + .06);   // a altura também conta: telhado e peças suspensas não prendem a granada
 function updateNades(dt) {
   for (let i = nades.length - 1; i >= 0; i--) {
     const n = nades[i], p = n.pos, v = n.vel;
@@ -4932,14 +4933,14 @@ function opJustified(b) {
   return o.state === 'reach' || (o.tell && o.state !== 'cuffed' && o.state !== 'prone');
 }
 function opHit(b, by, part) {
-  if ((by !== player && by !== ally) || game.over || isResolved(b)) return;
+  if ((by !== player && by !== ally) || game.over || !b.alive) return;     // atirar em quem já foi algemado ou protegido também é falha
   if (opJustified(b)) return;
   const o = b.op;
   opFail(o.role === 'hostage' ? 'Você atingiu o refém' : o.role === 'civil' ? 'Você feriu um civil desarmado' : o.state === 'armed' ? 'Disparo sem aviso: anuncie "Polícia!" antes de atirar' : 'Você atirou num suspeito rendido ou desarmado');
 }
 function opKill(b) {
-  const o = b.op;
-  o.state = 'dead'; game.done++;
+  const o = b.op, counted = o.state === 'dead' || o.state === 'cuffed' || o.safe;       // quem já foi contido não conta duas vezes
+  o.state = 'dead'; if (!counted) game.done++;
   if (o.role === 'taker') releaseHostage(b);
   if (o.role === 'hostile' || o.role === 'fake' || o.role === 'taker') game.xpLines.push(['Ameaça neutralizada', 60]);
 }
@@ -5014,7 +5015,8 @@ function opComplete(t, at) {                                 // quem concluiu a 
   }
 }
 function opHud() {
-  return ['Operação', mobile ? `${game.done}/${game.total} · ${game.found}/${game.lootTotal || 0}` : `Contidos ${game.done}/${game.total} · Provas ${game.found}/${game.lootTotal || 0}`, game.clearMsg ? 'Saia pela frente' : hostageHud() || 'Contenha os suspeitos'];
+  const pend = bots.filter(b => b.alive && b.op && !b.op.safe && ['hands', 'kneel', 'prone', 'cower'].includes(b.op.state)).length;   // renderam, mas ainda falta algemar ou acalmar
+  return ['Operação', mobile ? `${game.done}/${game.total} · ${game.found}/${game.lootTotal || 0}` : `Contidos ${game.done}/${game.total}${pend ? ` (${pend} rendido${pend > 1 ? 's' : ''}: falta algemar/acalmar)` : ''} · Provas ${game.found}/${game.lootTotal || 0}`, game.clearMsg ? 'Saia pela frente' : hostageHud() || 'Contenha os suspeitos'];
 }
 /* ---------- aparência dos suspeitos: roupa recolorida + o que cobre a cabeça ---------- */
 Object.assign(LINES, { tak: ['tak_1', 'tak_2', 'tak_3'], hst: ['hst_1', 'hst_2', 'hst_3'] });
@@ -6035,7 +6037,7 @@ function showEnd({ win, cause }) {
 }
 
 /* ===================== MULTIPLAYER (conexão direta via WebRTC) ===================== */
-const NET_VERSION = 12, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
+const NET_VERSION = 13, ROOM_PREFIX = 'cqbkh1-', WIN_KILLS = 5;
 const PAUSE_SOLO = 'A missão está parada.';
 /* tudo o que vem do outro jogador é conferido antes de usar */
 const num = (v, min = -1000, max = 1000) => Number.isFinite(v) ? clamp(v, min, max) : 0;
